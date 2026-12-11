@@ -11,10 +11,16 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.Cookie;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.time.Duration;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/posts")
@@ -43,9 +49,47 @@ public class PostController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<PostDetailDTO>> getPostById(@PathVariable Long id) {
-        PostDetailDTO post = postService.getPostDetails(id);
-        return ResponseEntity.ok(ApiResponse.ok(post));
+    public ResponseEntity<ApiResponse<PostDetailDTO>> getPostById(
+            @PathVariable Long id,
+            HttpServletRequest request) {
+        User currentUser = authService.getCurrentAuthenticatedUser();
+        String viewerIdentity;
+        ResponseEntity.BodyBuilder response = ResponseEntity.ok();
+        if (currentUser != null) {
+            viewerIdentity = "user:" + currentUser.getId();
+        } else {
+            String anonymousId = getAnonymousViewerId(request);
+            viewerIdentity = "anonymous:" + anonymousId;
+            boolean cookieAlreadySet = request.getCookies() != null && java.util.Arrays.stream(request.getCookies())
+                    .anyMatch(cookie -> "blogsphere_viewer".equals(cookie.getName()) && anonymousId.equals(cookie.getValue()));
+            if (!cookieAlreadySet) {
+                ResponseCookie cookie = ResponseCookie.from("blogsphere_viewer", anonymousId)
+                        .httpOnly(true)
+                        .secure(request.isSecure())
+                        .sameSite("Lax")
+                        .path("/")
+                        .maxAge(Duration.ofDays(365))
+                        .build();
+                response.header(HttpHeaders.SET_COOKIE, cookie.toString());
+            }
+        }
+        PostDetailDTO post = postService.getPostDetails(id, viewerIdentity);
+        return response.body(ApiResponse.ok(post));
+    }
+
+    private String getAnonymousViewerId(HttpServletRequest request) {
+        if (request.getCookies() != null) {
+            for (Cookie cookie : request.getCookies()) {
+                if ("blogsphere_viewer".equals(cookie.getName())) {
+                    try {
+                        return UUID.fromString(cookie.getValue()).toString();
+                    } catch (IllegalArgumentException ignored) {
+                        break;
+                    }
+                }
+            }
+        }
+        return UUID.randomUUID().toString();
     }
 
     @PostMapping

@@ -34,8 +34,8 @@ spring:
 
   servlet:
     multipart:
-      max-file-size: 15MB
-      max-request-size: 15MB
+      max-file-size: ${BLOGSPHERE_MAX_UPLOAD_SIZE:100MB}
+      max-request-size: ${BLOGSPHERE_MAX_UPLOAD_SIZE:100MB}
 
   mail:
     host: ${SPRING_MAIL_HOST:smtp.gmail.com}
@@ -64,4 +64,8 @@ blogsphere:
     secret: ${BLOGSPHERE_JWT_SECRET}
     expiration-ms: 86400000 # 24 hours
   upload:
-    dir: uploads
+    # Keep uploaded media outside the application working directory. Mount this path on durable storage in production.
+    dir: ${BLOGSPHERE_UPLOAD_DIR:${user.home}/.blogsphere/uploads}
+    video-max-size: ${BLOGSPHERE_MAX_UPLOAD_SIZE:100MB}
+  views:
+    dedup-period: ${BLOGSPHERE_VIEW_DEDUP_PERIOD:PT24H}

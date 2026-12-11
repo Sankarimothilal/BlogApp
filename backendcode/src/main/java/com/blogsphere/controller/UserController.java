@@ -11,6 +11,8 @@ import com.blogsphere.service.*;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -39,18 +41,34 @@ public class UserController {
     private NotificationService notificationService;
 
     @Autowired
+    private InteractionService interactionService;
+
+    @Autowired
     private FileStorageService fileStorageService;
 
     @GetMapping("/dashboard")
-    public ResponseEntity<ApiResponse<UserDashboardStatsDTO>> getUserDashboard() {
+    public ResponseEntity<ApiResponse<UserDashboardStatsDTO>> getUserDashboard(
+            @RequestParam(defaultValue = "7d") String range) {
         User currentUser = authService.getCurrentAuthenticatedUser();
-        return ResponseEntity.ok(ApiResponse.ok(dashboardService.getUserDashboard(currentUser)));
+        return ResponseEntity.ok(ApiResponse.ok(dashboardService.getUserDashboard(currentUser, range)));
     }
 
     @GetMapping("/reader-dashboard")
     public ResponseEntity<ApiResponse<ReaderDashboardDTO>> getReaderDashboard() {
         User currentUser = authService.getCurrentAuthenticatedUser();
         return ResponseEntity.ok(ApiResponse.ok(dashboardService.getReaderDashboard(currentUser)));
+    }
+
+    @GetMapping("/me/reports")
+    public ResponseEntity<ApiResponse<Page<ReportHistoryDTO>>> getMyReports(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        User currentUser = authService.getCurrentAuthenticatedUser();
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 50);
+        Page<ReportHistoryDTO> reports = interactionService.getUserReports(
+                currentUser, PageRequest.of(safePage, safeSize, Sort.by("createdAt").descending()));
+        return ResponseEntity.ok(ApiResponse.ok(reports));
     }
 
     @GetMapping("/authors")

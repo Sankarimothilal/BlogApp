@@ -15,8 +15,8 @@
     .author-grid-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 24px;
+      border-radius: 20px;
+      padding: 26px 22px;
       text-align: center;
       box-shadow: var(--card-shadow);
       display: flex;
@@ -26,27 +26,28 @@
     }
     .author-grid-card:hover {
       box-shadow: var(--card-shadow-hover);
-      border-color: #cbd5e1;
+      border-color: #d6ccff;
+      transform: translateY(-2px);
     }
     .author-grid-avatar {
-      width: 72px;
-      height: 72px;
+      width: 78px;
+      height: 78px;
       border-radius: 50%;
       object-fit: cover;
       margin-bottom: 12px;
-      border: 2px solid var(--border-color);
+      border: 3px solid var(--primary-light);
     }
     .author-grid-name {
-      font-size: 1.1rem;
-      font-weight: 700;
+      font-size: 1.12rem;
+      font-weight: 800;
       color: var(--text-main);
       margin-bottom: 4px;
     }
     .author-grid-bio {
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       color: var(--text-muted);
       margin-bottom: 16px;
-      line-height: 1.4;
+      line-height: 1.45;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -54,10 +55,13 @@
     }
     .author-grid-meta {
       display: flex;
-      gap: 16px;
-      font-size: 0.8rem;
-      color: var(--text-subtle);
+      gap: 20px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
       margin-bottom: 18px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--bg-surface-soft);
     }
   </style>
 </head>
@@ -69,13 +73,23 @@
   <main class="main-content">
     <div class="container">
       
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h2 class="section-title" style="margin-bottom:0;">Explore Authors</h2>
-        <span class="badge" id="authors-count-badge">Top Creators</span>
+      <div class="content-box" style="margin-bottom:24px;">
+        <div class="section-header-row" style="margin-bottom:8px;">
+          <h2 class="section-title">Explore Authors</h2>
+          <span class="badge" id="authors-count-badge" style="margin-bottom:0;">Top Creators</span>
+        </div>
+        <p style="color:var(--text-muted); margin-bottom:20px; font-size:0.94rem;">
+          Follow your favorite writers to get updates and personalized recommendations in your dashboard feed.
+        </p>
+
+        <div class="input-icon-wrap" style="max-width:460px;">
+          <span class="input-leading-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input id="author-search" type="search" autocomplete="off" placeholder="Search by author name" aria-label="Search authors">
+        </div>
+        <p id="author-search-status" role="status" aria-live="polite" style="color:var(--text-muted); margin-top:10px; font-size:0.86rem;"></p>
       </div>
-      <p style="color:var(--text-muted); margin-bottom:24px; font-size:0.95rem;">
-        Follow your favorite writers to get updates and personalized recommendations in your dashboard feed.
-      </p>
 
       <div class="authors-grid" id="authors-list-container">
         <!-- Populated by JS -->
@@ -100,29 +114,66 @@
           return;
         }
 
-        container.innerHTML = authors.map(author => `
+        const authorUsers = authors.filter(author => author.role === 'ROLE_AUTHOR');
+        if (authorUsers.length === 0) {
+          container.innerHTML = '<p style="color:var(--text-muted);">No authors found.</p>';
+          return;
+        }
+
+        container.innerHTML = authorUsers.map(author => `
           <div class="author-grid-card">
             <a href="author-profile.html?id=${author.id}">
-              <img src="${author.avatarUrl || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80'}" class="author-grid-avatar" alt="${author.fullName}">
+              <img src="${author.avatarUrl || DEFAULT_AVATAR_URL}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_URL}'" class="author-grid-avatar" alt="${author.fullName}">
             </a>
             <h3 class="author-grid-name"><a href="author-profile.html?id=${author.id}">${author.fullName}</a></h3>
-            <p class="author-grid-bio">${author.bio || 'Author & Tech Writer at BlogSphere'}</p>
+            <span class="badge" style="margin:4px auto 10px;">Author</span>
+            <p class="author-grid-bio">${author.bio || 'Tech writer and community contributor on BlogSphere.'}</p>
             
             <div class="author-grid-meta">
-              <span><strong>${author.totalBlogs || 12}</strong> Blogs</span>
-              <span><strong>${author.followersCount || 248}</strong> Followers</span>
+              <span><strong>${author.totalBlogs ?? '—'}</strong> Blogs</span>
+              <span><strong id="author-followers-${author.id}">${author.followersCount ?? '—'}</strong> Followers</span>
             </div>
 
             <div style="display:flex; gap:8px; width:100%;">
               <a href="author-profile.html?id=${author.id}" class="btn btn-outline btn-sm" style="flex:1;">View Profile</a>
               <button class="btn ${author.followedByCurrentUser ? 'btn-outline' : 'btn-primary'} btn-sm" 
                       style="flex:1;" 
+                      ${typeof author.followedByCurrentUser !== 'boolean' || (API.auth.getCurrentUser()?.id === author.id) ? 'disabled' : ''}
                       onclick="handleCardFollow(${author.id}, this)">
-                ${author.followedByCurrentUser ? 'Following' : '+ Follow'}
+                ${API.auth.getCurrentUser()?.id === author.id ? 'Your Profile' : author.followedByCurrentUser === true ? 'Following' : author.followedByCurrentUser === false ? '+ Follow' : 'Status unavailable'}
               </button>
             </div>
           </div>
         `).join('');
+
+        const searchInput = document.getElementById('author-search');
+        const status = document.getElementById('author-search-status');
+        const filterAuthors = () => {
+          const query = searchInput.value.trim().toLocaleLowerCase();
+          let visible = 0;
+          container.querySelectorAll('.author-grid-card').forEach(card => {
+            const name = card.querySelector('.author-grid-name')?.textContent.trim().toLocaleLowerCase() || '';
+            const matches = !query || name.includes(query);
+            card.hidden = !matches;
+            if (matches) visible += 1;
+          });
+          let noResults = container.querySelector('[data-no-author-results]');
+          if (visible === 0) {
+            if (!noResults) {
+              noResults = document.createElement('p');
+              noResults.dataset.noAuthorResults = 'true';
+              noResults.style.color = 'var(--text-muted)';
+              container.appendChild(noResults);
+            }
+            noResults.textContent = query ? 'No authors match your search.' : 'No authors found.';
+          } else if (noResults) {
+            noResults.remove();
+          }
+          document.getElementById('authors-count-badge').textContent = `${visible} ${visible === 1 ? 'Author' : 'Authors'}`;
+          status.textContent = query && visible ? `${visible} matching ${visible === 1 ? 'author' : 'authors'}.` : '';
+        };
+        searchInput.addEventListener('input', filterAuthors);
+        filterAuthors();
 
       } catch (err) {
         container.innerHTML = `<p style="color:var(--text-muted);">Failed to load authors: ${err.message}</p>`;
@@ -138,8 +189,12 @@
         return;
       }
 
+      if (btn.disabled) return;
+      btn.disabled = true;
       try {
         const res = await API.interactions.toggleFollow(authorId);
+        const followerCount = document.getElementById(`author-followers-${authorId}`);
+        if (followerCount) followerCount.textContent = res.followersCount;
         if (res.following) {
           btn.textContent = 'Following';
           btn.classList.remove('btn-primary');
@@ -151,6 +206,8 @@
         }
       } catch (err) {
         alert(err.message);
+      } finally {
+        btn.disabled = false;
       }
     }
   </script>

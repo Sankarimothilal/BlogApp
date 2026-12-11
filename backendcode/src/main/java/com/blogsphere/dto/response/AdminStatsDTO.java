@@ -66,16 +66,18 @@ public class AdminStatsDTO {
         private String blogTitle;
         private String reportedBy;
         private String reason;
+        private String description;
         private String status;
 
         public ReportItemDTO() {}
 
-        public ReportItemDTO(Long id, Long postId, String blogTitle, String reportedBy, String reason, String status) {
+        public ReportItemDTO(Long id, Long postId, String blogTitle, String reportedBy, String reason, String description, String status) {
             this.id = id;
             this.postId = postId;
             this.blogTitle = blogTitle;
             this.reportedBy = reportedBy;
             this.reason = reason;
+            this.description = description;
             this.status = status;
         }
 
@@ -121,6 +123,14 @@ public class AdminStatsDTO {
 
         public String getStatus() {
             return status;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public void setDescription(String description) {
+            this.description = description;
         }
 
         public void setStatus(String status) {

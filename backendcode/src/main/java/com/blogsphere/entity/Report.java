@@ -22,6 +22,9 @@ public class Report {
     @Column(nullable = false)
     private String reason;
 
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
     @Column(nullable = false, length = 20)
     private String status = "PENDING"; // PENDING, REVIEWED, DISMISSED
 
@@ -36,6 +39,11 @@ public class Report {
         this.reason = reason;
         this.status = "PENDING";
         this.createdAt = LocalDateTime.now();
+    }
+
+    public Report(Post post, User reportedBy, String reason, String description) {
+        this(post, reportedBy, reason);
+        this.description = description;
     }
 
     public Long getId() {
@@ -68,6 +76,14 @@ public class Report {
 
     public void setReason(String reason) {
         this.reason = reason;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public String getStatus() {

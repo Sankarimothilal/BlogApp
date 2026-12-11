@@ -8,6 +8,10 @@ import com.blogsphere.exception.ResourceNotFoundException;
 import com.blogsphere.repository.*;
 import com.blogsphere.util.HtmlContentSanitizer;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.time.Duration;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -27,6 +35,18 @@ public class PostService {
 
     @Autowired
     private PostRepository postRepository;
+
+    @Autowired
+    private PostViewDedupRepository postViewDedupRepository;
+
+    @Autowired
+    private PostEngagementEventRepository postEngagementEventRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    @Value("${blogsphere.views.dedup-period:PT24H}")
+    private Duration viewDedupPeriod;
 
     @Autowired
     private CategoryRepository categoryRepository;
@@ -60,15 +80,19 @@ public class PostService {
 
     @Transactional
     public PostDetailDTO createPost(CreatePostRequest request, User author) {
+        String status = normalizePostStatus(request.getStatus());
+        validatePublishedContent(request, status);
         Post post = new Post();
         post.setAuthor(author);
-        post.setTitle(request.getTitle());
-        post.setSlug(generateSlug(request.getTitle()));
-        post.setContentHtml(HtmlContentSanitizer.sanitize(request.getContent()));
+        String title = request.getTitle() == null || request.getTitle().isBlank() ? "Untitled draft" : request.getTitle().trim();
+        post.setTitle(title);
+        post.setSlug(generateSlug(title));
+        post.setContentHtml(HtmlContentSanitizer.sanitize(request.getContent() == null ? "" : request.getContent()));
         post.setSummary(request.getSummary() != null && !request.getSummary().isBlank() ?
                 HtmlContentSanitizer.sanitize(request.getSummary()) : generateSummary(post.getContentHtml()));
         post.setCoverImage(request.getCoverImage());
-        post.setStatus(normalizePostStatus(request.getStatus()));
+        post.setStatus(status);
+        post.setAllowComments(request.getAllowComments() == null || request.getAllowComments());
         post.setViewCount(0L);
 
         // Assign Category
@@ -104,8 +128,11 @@ public class PostService {
 
     @Transactional
     public PostDetailDTO updatePost(Long id, CreatePostRequest request, User currentUser) {
+        String status = normalizePostStatus(request.getStatus());
+        validatePublishedContent(request, status);
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));
+        boolean wasPublished = "PUBLISHED".equals(post.getStatus());
 
         if (!post.getAuthor().getId().equals(currentUser.getId()) && currentUser.getRole() != Role.ROLE_ADMIN) {
             if (!"PUBLISHED".equals(post.getStatus())) {
@@ -114,14 +141,19 @@ public class PostService {
             throw new AccessDeniedException("You do not have permission to edit this post");
         }
 
-        post.setTitle(request.getTitle());
-        post.setContentHtml(HtmlContentSanitizer.sanitize(request.getContent()));
+        String title = request.getTitle() == null || request.getTitle().isBlank() ? "Untitled draft" : request.getTitle().trim();
+        post.setTitle(title);
+        post.setContentHtml(HtmlContentSanitizer.sanitize(request.getContent() == null ? "" : request.getContent()));
+        if ("DRAFT".equals(post.getStatus())) post.setSlug(generateSlug(title));
         post.setSummary(request.getSummary() != null && !request.getSummary().isBlank() ?
                 HtmlContentSanitizer.sanitize(request.getSummary()) : generateSummary(post.getContentHtml()));
         if (request.getCoverImage() != null) {
             post.setCoverImage(request.getCoverImage());
         }
-        post.setStatus(normalizePostStatus(request.getStatus()));
+        if (request.getAllowComments() != null) {
+            post.setAllowComments(request.getAllowComments());
+        }
+        post.setStatus(status);
         post.setUpdatedAt(LocalDateTime.now());
 
         if (request.getCategory() != null && !request.getCategory().isBlank()) {
@@ -144,6 +176,9 @@ public class PostService {
         }
 
         Post updated = postRepository.save(post);
+        if (!wasPublished && "PUBLISHED".equals(updated.getStatus())) {
+            notificationService.notifyFollowersNewPost(updated.getAuthor(), updated);
+        }
         return getPostDetails(updated.getId());
     }
 
@@ -169,12 +204,19 @@ public class PostService {
         bookmarkRepository.deleteForPost(postId);
         readingHistoryRepository.deleteForPost(postId);
         reportRepository.deleteForPost(postId);
+        postViewDedupRepository.deleteByPost_Id(postId);
+        postEngagementEventRepository.deleteByPostId(postId);
         notificationRepository.deleteByTargetUrl("/blog-detail.html?id=" + postId);
         postRepository.delete(post);
     }
 
     @Transactional
     public PostDetailDTO getPostDetails(Long id) {
+        return getPostDetails(id, null);
+    }
+
+    @Transactional
+    public PostDetailDTO getPostDetails(Long id, String viewerIdentity) {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));
 
@@ -183,9 +225,28 @@ public class PostService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found");
         }
 
-        // Increment view count
-        post.setViewCount(post.getViewCount() + 1);
-        postRepository.save(post);
+        // Locking the post row serializes view deduplication and prevents lost increments.
+        if ("PUBLISHED".equals(post.getStatus()) && viewerIdentity != null && !viewerIdentity.isBlank()) {
+            LocalDateTime now = LocalDateTime.now();
+            LocalDateTime cutoff = now.minus(viewDedupPeriod);
+            Post lockedPost = postRepository.lockByIdForViewCounting(post.getId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Post not found"));
+            entityManager.refresh(lockedPost, LockModeType.PESSIMISTIC_WRITE);
+            post = lockedPost;
+            String viewerKey = hashViewerIdentity(viewerIdentity);
+            Optional<PostViewDedup> previousView = postViewDedupRepository
+                    .findByPost_IdAndViewerKey(lockedPost.getId(), viewerKey);
+            boolean isNewView = previousView.isEmpty() || !previousView.get().getViewedAt().isAfter(cutoff);
+            if (isNewView) {
+                PostViewDedup view = previousView.orElseGet(() -> new PostViewDedup(lockedPost, viewerKey, now));
+                view.setViewedAt(now);
+                postViewDedupRepository.save(view);
+                postRepository.incrementViewCount(post.getId());
+                post = postRepository.findById(id)
+                        .orElseThrow(() -> new ResourceNotFoundException("Post not found"));
+                postEngagementEventRepository.save(new PostEngagementEvent(post, "VIEW", now));
+            }
+        }
 
         if (currentUser != null) {
             // Record reading history
@@ -196,6 +257,16 @@ public class PostService {
         }
 
         return mapToDetailDTO(post, currentUser);
+    }
+
+    private String hashViewerIdentity(String viewerIdentity) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(viewerIdentity.getBytes(StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("SHA-256 is unavailable", ex);
+        }
     }
 
     public Page<PostSummaryDTO> getAllPublishedPosts(String query, String categorySlug, int page, int size) {
@@ -248,6 +319,20 @@ public class PostService {
         return normalized;
     }
 
+    private void validatePublishedContent(CreatePostRequest request, String status) {
+        if (!"PUBLISHED".equals(status)) return;
+        if (request.getTitle() == null || request.getTitle().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Title is required");
+        }
+        String content = request.getContent() == null ? "" : request.getContent();
+        String text = content.replaceAll("(?is)<(script|style)[^>]*>.*?</\\1>", "")
+                .replaceAll("(?is)<[^>]+>", "").replaceAll("&nbsp;", " ").trim();
+        boolean hasMedia = content.matches("(?is).*<(img|video|iframe)\\b.*");
+        if (text.isEmpty() && !hasMedia) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Content cannot be empty");
+        }
+    }
+
     private boolean canAccessUnpublishedPost(Post post, User currentUser) {
         return currentUser != null && (currentUser.getRole() == Role.ROLE_ADMIN
                 || post.getAuthor().getId().equals(currentUser.getId()));
@@ -286,6 +371,8 @@ public class PostService {
         dto.setSummary(HtmlContentSanitizer.sanitize(post.getSummary()));
         dto.setContentHtml(HtmlContentSanitizer.sanitize(post.getContentHtml()));
         dto.setCoverImage(post.getCoverImage());
+        dto.setStatus(post.getStatus());
+        dto.setAllowComments(post.isAllowComments());
         dto.setCategory(post.getCategory() != null ? post.getCategory().getName() : "General");
         dto.setTags(post.getTags().stream().map(Tag::getName).collect(Collectors.toList()));
         dto.setAuthorId(post.getAuthor().getId());

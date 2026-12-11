@@ -5,6 +5,29 @@
  */
 
 const API_BASE = 'http://localhost:8080/api';
+const API_ORIGIN = new URL(API_BASE).origin;
+
+function normalizeAvatarUrl(value) {
+  if (typeof value !== 'string' || !value.trim()) return value;
+  const url = value.trim();
+  try {
+    return new URL(url, `${API_ORIGIN}/`).toString();
+  } catch (error) {
+    return value;
+  }
+}
+
+function normalizeAvatarFields(value) {
+  if (Array.isArray(value)) {
+    value.forEach(normalizeAvatarFields);
+  } else if (value && typeof value === 'object') {
+    Object.keys(value).forEach(key => {
+      if (key === 'avatarUrl' || key === 'userAvatar') value[key] = normalizeAvatarUrl(value[key]);
+      else normalizeAvatarFields(value[key]);
+    });
+  }
+  return value;
+}
 
 // --- Local Storage Helpers ---
 const STORAGE_TOKEN_KEY = 'blogsphere_token';
@@ -22,7 +45,7 @@ async function request(endpoint, options = {}) {
   };
 
   try {
-    const res = await fetch(url, { ...options, headers });
+    const res = await fetch(url, { ...options, headers, credentials: 'include' });
     if (!res.ok) {
       if (res.status === 401) {
         localStorage.removeItem(STORAGE_TOKEN_KEY);
@@ -45,7 +68,7 @@ async function request(endpoint, options = {}) {
       error.method = method;
       throw error;
     }
-    return data;
+    return normalizeAvatarFields(data);
   } catch (error) {
     throw error;
   }
@@ -66,10 +89,10 @@ const API = {
       return res.data;
     },
 
-    async register(fullName, email, password, role) {
+    async register(fullName, email, password) {
       const res = await request('/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ fullName, email, password, role })
+        body: JSON.stringify({ fullName, email, password })
       });
       if (!res.data || !res.data.token) throw new Error(res.message || 'Registration response was incomplete.');
       localStorage.setItem(STORAGE_TOKEN_KEY, res.data.token);
@@ -102,6 +125,7 @@ const API = {
     },
 
     async logout() {
+      if (typeof window.closeNotificationStream === 'function') window.closeNotificationStream();
       try {
         await request('/auth/logout', { method: 'POST' });
       } catch (error) {
@@ -115,7 +139,10 @@ const API = {
 
     getCurrentUser() {
       const u = localStorage.getItem(STORAGE_USER_KEY);
-      return u ? JSON.parse(u) : null;
+      if (!u) return null;
+      const user = normalizeAvatarFields(JSON.parse(u));
+      localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(user));
+      return user;
     },
 
     isAuthenticated() {
@@ -141,7 +168,7 @@ const API = {
         error.data = result;
         throw error;
       }
-      const avatarUrl = new URL(result.data.avatarUrl, API_BASE).toString();
+      const avatarUrl = normalizeAvatarUrl(result.data.avatarUrl);
       const currentUser = API.auth.getCurrentUser();
       if (currentUser) {
         currentUser.avatarUrl = avatarUrl;
@@ -159,7 +186,7 @@ const API = {
       if (currentUser) {
         currentUser.fullName = profileData.fullName || currentUser.fullName;
         currentUser.bio = profileData.bio !== undefined ? profileData.bio : currentUser.bio;
-        currentUser.avatarUrl = profileData.avatarUrl || currentUser.avatarUrl;
+        currentUser.avatarUrl = normalizeAvatarUrl(profileData.avatarUrl || currentUser.avatarUrl);
         localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
       }
       return res.data;
@@ -177,8 +204,47 @@ const API = {
       return res.data;
     },
 
+    async getMyAuthorRequest() {
+      const res = await request('/users/me/author-requests');
+      return res.data;
+    },
+
+    async submitAuthorRequest(reason) {
+      const res = await request('/users/me/author-requests', {
+        method: 'POST',
+        body: JSON.stringify({ reason })
+      });
+      return res.data;
+    },
+
     async getAllAuthors() {
       const res = await request('/users/authors');
+      return res.data;
+    },
+
+    async getAuthorProfile(authorId) {
+      const res = await request(`/users/${authorId}/profile`);
+      return res.data;
+    },
+
+    async refreshCurrentUserProfile() {
+      const currentUser = API.auth.getCurrentUser();
+      if (!currentUser || !Number.isSafeInteger(Number(currentUser.id)) || Number(currentUser.id) <= 0) return currentUser;
+      const profile = await API.users.getAuthorProfile(Number(currentUser.id));
+      currentUser.avatarUrl = normalizeAvatarUrl(profile.avatarUrl);
+      localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
+      return currentUser;
+    },
+
+    async getAuthorPosts(authorId, params = {}) {
+      const qs = new URLSearchParams(params).toString();
+      const res = await request(`/users/${authorId}/posts${qs ? `?${qs}` : ''}`);
+      return res.data;
+    },
+
+    async getMyReports(params = {}) {
+      const qs = new URLSearchParams(params).toString();
+      const res = await request(`/users/me/reports${qs ? `?${qs}` : ''}`);
       return res.data;
     }
   },
@@ -203,6 +269,28 @@ const API = {
       return {
         ...result.data,
         url: new URL(result.data.url, API_BASE).toString()
+      };
+    },
+
+    async uploadVideo(file) {
+      const formData = new FormData();
+      formData.append('file', file);
+      const token = localStorage.getItem(STORAGE_TOKEN_KEY);
+      const response = await fetch(`${API_BASE}/media/video`, {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: formData
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success === false || !result.data?.url) {
+        const error = new Error(result.message || result.error || `HTTP error ${response.status}`);
+        error.status = response.status;
+        error.data = result;
+        throw error;
+      }
+      return {
+        ...result.data,
+        url: new URL(result.data.url, API_ORIGIN).toString()
       };
     }
   },
@@ -295,8 +383,19 @@ const API = {
 
     async toggleFollow(authorId) {
       const res = await request(`/users/${authorId}/follow`, { method: 'POST' });
-      if (!res.data) throw new Error(res.message || 'Follow status was not updated.');
+      if (!res.data || typeof res.data.following !== 'boolean' || !Number.isFinite(Number(res.data.followersCount))) {
+        throw new Error(res.message || 'The server returned an invalid follow response.');
+      }
       return res.data;
+    },
+
+    async reportPost(postId, reportData) {
+      const res = await request(`/posts/${postId}/report`, {
+        method: 'POST',
+        body: JSON.stringify(reportData)
+      });
+      if (res.success !== true) throw new Error(res.message || 'The report was not submitted.');
+      return res;
     }
   },
 
@@ -310,8 +409,8 @@ const API = {
 
   // Dashboards
   dashboard: {
-    async getUserDashboard() {
-      const res = await request('/users/dashboard');
+    async getUserDashboard(range = '7d') {
+      const res = await request(`/users/dashboard?range=${encodeURIComponent(range)}`);
       return res.data;
     },
 
@@ -323,6 +422,19 @@ const API = {
 
   // Admin Methods (Issues 2 & 3)
   admin: {
+    async getAuthorRequests() {
+      const res = await request('/admin/author-requests');
+      return res.data;
+    },
+
+    async decideAuthorRequest(id, status) {
+      const res = await request(`/admin/author-requests/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ status })
+      });
+      return res.data;
+    },
+
     async getAllUsers() {
       const res = await request('/admin/users');
       return res.data;
@@ -364,6 +476,17 @@ const API = {
   notifications: {
     async getAll() {
       const res = await request('/users/notifications');
+      if (typeof window.registerNotificationHistory === 'function') window.registerNotificationHistory(res.data);
+      return res.data;
+    },
+
+    async markRead(notificationId) {
+      const res = await request(`/users/notifications/${notificationId}/read`, { method: 'PUT' });
+      return res.data;
+    },
+
+    async markAllRead() {
+      const res = await request('/users/notifications/read-all', { method: 'PUT' });
       return res.data;
     }
   }

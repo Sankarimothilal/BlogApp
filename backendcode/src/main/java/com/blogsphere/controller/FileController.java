@@ -24,4 +24,12 @@ public class FileController {
         response.put("url", fileUrl);
         return ResponseEntity.ok(ApiResponse.ok("File uploaded successfully", response));
     }
+
+    @PostMapping("/video")
+    public ResponseEntity<ApiResponse<Map<String, String>>> uploadVideo(@RequestParam("file") MultipartFile file) {
+        String fileUrl = fileStorageService.storeVideo(file);
+        Map<String, String> response = new HashMap<>();
+        response.put("url", fileUrl);
+        return ResponseEntity.ok(ApiResponse.ok("Video uploaded successfully", response));
+    }
 }

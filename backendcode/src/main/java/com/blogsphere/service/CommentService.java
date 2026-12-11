@@ -4,14 +4,18 @@ import com.blogsphere.dto.request.CreateCommentRequest;
 import com.blogsphere.dto.response.CommentDTO;
 import com.blogsphere.entity.Comment;
 import com.blogsphere.entity.Post;
+import com.blogsphere.entity.PostEngagementEvent;
 import com.blogsphere.entity.Role;
 import com.blogsphere.entity.User;
 import com.blogsphere.exception.ResourceNotFoundException;
 import com.blogsphere.repository.CommentRepository;
 import com.blogsphere.repository.PostRepository;
+import com.blogsphere.repository.PostEngagementEventRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,10 +32,16 @@ public class CommentService {
     @Autowired
     private NotificationService notificationService;
 
+    @Autowired
+    private PostEngagementEventRepository postEngagementEventRepository;
+
     @Transactional
     public CommentDTO addComment(Long postId, CreateCommentRequest request, User user) {
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found"));
+        if (!post.isAllowComments()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Comments are disabled for this blog");
+        }
 
         Comment parent = null;
         if (request.getParentId() != null) {
@@ -40,6 +50,7 @@ public class CommentService {
 
         Comment comment = new Comment(post, user, parent, request.getContent());
         Comment saved = commentRepository.save(comment);
+        postEngagementEventRepository.save(new PostEngagementEvent(post, "COMMENT", saved.getCreatedAt()));
 
         // Notify post author if commenter is not author
         if (!post.getAuthor().getId().equals(user.getId())) {
@@ -52,12 +63,26 @@ public class CommentService {
             );
         }
 
+        // Notify the author of the parent comment when someone replies to it.
+        if (parent != null && !parent.getUser().getId().equals(user.getId())
+                && !parent.getUser().getId().equals(post.getAuthor().getId())) {
+            notificationService.createNotification(
+                parent.getUser(),
+                user,
+                "REPLY",
+                user.getFullName() + " replied to your comment on \"" + post.getTitle() + "\".",
+                "/blog-detail.html?id=" + post.getId()
+            );
+        }
+
         return mapToDTO(saved);
     }
 
     public List<CommentDTO> getCommentsByPost(Long postId) {
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found"));
+
+        if (!post.isAllowComments()) return List.of();
 
         return commentRepository.findByPostOrderByCreatedAtDesc(post)
                 .stream().map(this::mapToDTO).collect(Collectors.toList());

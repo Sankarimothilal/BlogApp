@@ -14,10 +14,12 @@ import java.util.List;
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
     List<Notification> findByRecipientOrderByCreatedAtDesc(User recipient);
+    List<Notification> findByRecipientAndIdGreaterThanOrderByIdAsc(User recipient, Long id);
     List<Notification> findTop5ByRecipientOrderByCreatedAtDesc(User recipient);
     List<Notification> findByRecipientAndCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByCreatedAtAsc(
             User recipient, LocalDateTime startInclusive, LocalDateTime endExclusive);
     long countByRecipientAndIsReadFalse(User recipient);
+    boolean existsByRecipientAndTypeAndTargetUrl(User recipient, String type, String targetUrl);
 
     @Modifying
     @Query("DELETE FROM Notification n WHERE n.targetUrl = :targetUrl")

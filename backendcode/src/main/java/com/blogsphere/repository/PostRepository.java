@@ -7,8 +7,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import jakarta.persistence.LockModeType;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +28,10 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     Page<Post> findByAuthor(User author, Pageable pageable);
 
     Page<Post> findByAuthorAndStatus(User author, String status, Pageable pageable);
+
+    List<Post> findByAuthorAndStatus(User author, String status);
+
+    List<Post> findTop100ByStatusAndAuthor_IdInOrderByCreatedAtDesc(String status, List<Long> authorIds);
 
     long countByAuthorAndStatus(User author, String status);
 
@@ -44,4 +51,16 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     List<Post> findTop6ByStatusOrderByCreatedAtDesc(String status);
 
     long countByStatus(String status);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE Post p SET p.viewCount = COALESCE(p.viewCount, 0) + 1 WHERE p.id = :postId")
+    int incrementViewCount(@Param("postId") Long postId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Post p WHERE p.id = :postId")
+    Optional<Post> lockByIdForViewCounting(@Param("postId") Long postId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Post p WHERE p.id = :postId")
+    Optional<Post> lockByIdForReport(@Param("postId") Long postId);
 }

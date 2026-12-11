@@ -12,13 +12,18 @@
   <header class="navbar" id="main-navbar"></header>
 
   <main class="main-content">
-    <div class="container" style="max-width: 760px;">
+    <div class="container" style="max-width: 740px;">
       
-      <!-- Notifications Container (Screen 12 Mockup) -->
+      <!-- Notifications Container -->
       <div class="notifications-container">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-          <h2 class="section-title" style="margin-bottom:0;">Notifications</h2>
-          <button class="btn btn-outline btn-sm" onclick="markAllRead()">Mark all as read</button>
+        <div class="section-header-row" style="margin-bottom:22px;">
+          <h2 class="section-title">
+            <span style="color:var(--primary); display:inline-flex;" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            </span>
+            <span>Notifications</span>
+          </h2>
+          <button class="form-link" onclick="markAllRead()" style="font-size:0.9rem;">Mark all as read</button>
         </div>
 
         <div class="notification-list" id="notification-list-container">
@@ -32,48 +37,193 @@
   <script src="assets/js/api.js"></script>
   <script src="assets/js/common.js"></script>
   <script>
+    const notificationIcons = {
+      LIKE: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
+      COMMENT: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+      REPLY: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="m8 10 3 3 5-5"/></svg>`,
+      FOLLOW: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>`,
+      NEW_POST: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>`,
+      AUTHOR_NEW_POST: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>`,
+      AUTHOR_REQUEST_SUBMITTED: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10 21h4"/></svg>`,
+      AUTHOR_REQUEST_APPROVED: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/></svg>`,
+      AUTHOR_REQUEST_REJECTED: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6m0-6 6 6"/></svg>`
+    };
+    const notificationBadgeColors = {
+      LIKE: { bg: '#ffe8f0', color: '#e11d48' },
+      COMMENT: { bg: '#e8f4ff', color: '#2563eb' },
+      REPLY: { bg: '#e8f4ff', color: '#2563eb' },
+      FOLLOW: { bg: '#e7fbf5', color: '#059669' },
+      NEW_POST: { bg: '#efeaff', color: '#6d4aff' },
+      AUTHOR_NEW_POST: { bg: '#efeaff', color: '#6d4aff' },
+      AUTHOR_REQUEST_SUBMITTED: { bg: '#fff6e0', color: '#d97706' },
+      AUTHOR_REQUEST_APPROVED: { bg: '#dcfce7', color: '#16a34a' },
+      AUTHOR_REQUEST_REJECTED: { bg: '#fee2e2', color: '#dc2626' }
+    };
+    const notificationRecords = new Map();
+    let notificationHistoryLoaded = false;
+
+    function notificationIsRead(notification) {
+      return notification.isRead ?? notification.read ?? false;
+    }
+
+    function notificationDestination(notification) {
+      let target;
+      try {
+        target = new URL(notification.targetUrl || '', window.location.href);
+      } catch (error) {
+        target = new URL(window.location.href);
+      }
+      const getValidId = value => /^\d+$/.test(String(value || '')) && Number(value) > 0 ? String(Number(value)) : null;
+      const postId = getValidId(target.searchParams.get('id'));
+      const actorId = getValidId(notification.actorId ?? notification.actor?.id ?? target.searchParams.get('id'));
+
+      switch (String(notification.type || '').toUpperCase()) {
+        case 'FOLLOW':
+          return actorId ? `author-profile.html?id=${encodeURIComponent(actorId)}` : 'dashboard.html';
+        case 'LIKE':
+        case 'COMMENT':
+        case 'REPLY':
+        case 'NEW_REPLY':
+        case 'NEW_POST':
+        case 'AUTHOR_NEW_POST':
+          return postId ? `blog-detail.html?id=${encodeURIComponent(postId)}` : 'dashboard.html';
+        case 'AUTHOR_REQUEST_SUBMITTED': {
+          const requestId = getValidId(target.searchParams.get('requestId'));
+          return requestId ? `admin-dashboard.html?tab=author-requests&requestId=${encodeURIComponent(requestId)}` : 'admin-dashboard.html';
+        }
+        case 'AUTHOR_REQUEST_APPROVED':
+        case 'AUTHOR_REQUEST_REJECTED':
+          return 'dashboard.html';
+        default:
+          return 'dashboard.html';
+      }
+    }
+
+    function notificationSender(notification) {
+      return notification.actorName || notification.actor?.fullName || '';
+    }
+
+    function notificationActionText(notification, sender) {
+      const message = String(notification.message || '');
+      if (!sender) return message;
+      if (message.startsWith(sender)) return message.slice(sender.length).trim();
+      const oldSeedSuffix = ` by ${sender}.`;
+      if (message.endsWith(oldSeedSuffix)) return `${message.slice(0, -oldSeedSuffix.length)}.`;
+      return message;
+    }
+
+    function buildNotificationRow(notification) {
+      const row = document.createElement('a');
+      const isRead = notificationIsRead(notification);
+      const destination = notificationDestination(notification);
+      row.className = `notification-row ${isRead ? 'read' : 'unread'}`;
+      row.href = destination;
+      row.setAttribute('aria-label', `${notificationSender(notification)} ${notification.message || 'Notification'}`.trim());
+      row.dataset.notificationId = String(notification.id);
+      row.addEventListener('click', async event => {
+        event.preventDefault();
+        if (!notificationIsRead(notification) && !(await markNotificationRead(notification.id))) return;
+        window.location.assign(destination);
+      });
+
+      const icon = document.createElement('div');
+      icon.className = 'notification-icon-badge';
+      const palette = notificationBadgeColors[notification.type] || notificationBadgeColors.NEW_POST;
+      icon.style.background = palette.bg;
+      icon.style.color = palette.color;
+      icon.innerHTML = notificationIcons[notification.type] || notificationIcons.NEW_POST;
+
+      const content = document.createElement('div');
+      content.className = 'notification-content';
+      const senderName = notificationSender(notification);
+      if (senderName) {
+        const sender = document.createElement('strong');
+        sender.className = 'notification-sender';
+        sender.textContent = senderName;
+        content.appendChild(sender);
+      }
+      const message = document.createElement('p');
+      message.textContent = notificationActionText(notification, senderName);
+      const timestamp = document.createElement('span');
+      timestamp.textContent = notification.timeAgo || formatTimeAgo(notification.createdAt);
+      content.append(message, timestamp);
+      row.append(icon, content);
+
+      if (!isRead) {
+        const dot = document.createElement('span');
+        dot.className = 'notification-unread-dot';
+        dot.title = 'Unread';
+        row.append(dot);
+      }
+      return row;
+    }
+
+    function renderNotificationRows() {
+      const container = document.getElementById('notification-list-container');
+      if (!container || !notificationHistoryLoaded) return;
+      const notifications = [...notificationRecords.values()].sort((left, right) =>
+        new Date(right.createdAt || 0) - new Date(left.createdAt || 0));
+      if (notifications.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-muted);">No notifications yet.</p>';
+        return;
+      }
+      container.replaceChildren(...notifications.map(buildNotificationRow));
+    }
+
+    window.addEventListener('blogsphere:notification', event => {
+      const notification = event.detail;
+      if (!notification || notification.id == null) return;
+      notificationRecords.set(String(notification.id), notification);
+      renderNotificationRows();
+    });
+
     document.addEventListener('DOMContentLoaded', async () => {
       renderNavbar();
-
-      const icons = {
-        LIKE: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
-        COMMENT: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
-        FOLLOW: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>`,
-        NEW_POST: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>`
-      };
-
       try {
         const notifications = await API.notifications.getAll();
-        const container = document.getElementById('notification-list-container');
         if (!Array.isArray(notifications)) throw new Error('The server returned an invalid notifications response.');
-
-        if (!notifications || notifications.length === 0) {
-          container.innerHTML = '<p style="color:var(--text-muted);">No notifications yet.</p>';
-          return;
-        }
-
-        container.innerHTML = notifications.map(n => {
-          const icon = icons[n.type] || icons.NEW_POST;
-          return `
-            <div class="notification-row ${!n.isRead ? 'unread' : ''}">
-              <div class="notification-icon-badge">${icon}</div>
-              <div class="notification-content">
-                <p>${n.message}</p>
-                <span>${n.timeAgo || formatTimeAgo(n.createdAt)}</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-
+        notifications.forEach(notification => notificationRecords.set(String(notification.id), notification));
+        notificationHistoryLoaded = true;
+        window.setNotificationUnreadCount([...notificationRecords.values()].filter(notification => !notificationIsRead(notification)).length);
+        renderNotificationRows();
       } catch (err) {
         console.error('Failed to load notifications:', err);
         document.getElementById('notification-list-container').innerHTML = `<p style="color:var(--text-muted);">Failed to load notifications: ${err.message || 'Please try again.'}</p>`;
       }
     });
 
-    function markAllRead() {
-      document.querySelectorAll('.notification-row.unread').forEach(el => el.classList.remove('unread'));
-      alert('All notifications marked as read.');
+    async function markNotificationRead(notificationId) {
+      const notification = notificationRecords.get(String(notificationId));
+      if (!notification) return false;
+      if (notificationIsRead(notification)) return true;
+      notification.isRead = true;
+      renderNotificationRows();
+      window.setNotificationUnreadCount([...notificationRecords.values()].filter(item => !notificationIsRead(item)).length);
+      try {
+        await API.notifications.markRead(notificationId);
+        return true;
+      } catch (error) {
+        notification.isRead = false;
+        renderNotificationRows();
+        window.setNotificationUnreadCount([...notificationRecords.values()].filter(item => !notificationIsRead(item)).length);
+        alert(error.message || 'Could not mark the notification as read.');
+        return false;
+      }
+    }
+
+    async function markAllRead() {
+      const previousReadStates = new Map([...notificationRecords.entries()].map(([id, notification]) => [id, notificationIsRead(notification)]));
+      notificationRecords.forEach(notification => { notification.isRead = true; });
+      renderNotificationRows();
+      window.setNotificationUnreadCount(0);
+      try {
+        await API.notifications.markAllRead();
+      } catch (error) {
+        notificationRecords.forEach((notification, id) => { notification.isRead = previousReadStates.get(id) ?? false; });
+        renderNotificationRows();
+        window.setNotificationUnreadCount([...notificationRecords.values()].filter(item => !notificationIsRead(item)).length);
+        alert(error.message || 'Could not mark notifications as read.');
+      }
     }
   </script>
 </body>

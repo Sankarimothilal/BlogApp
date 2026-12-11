@@ -9,6 +9,7 @@ import com.blogsphere.dto.response.ApiResponse;
 import com.blogsphere.dto.response.JwtResponse;
 import com.blogsphere.entity.User;
 import com.blogsphere.service.AuthService;
+import com.blogsphere.service.NotificationSseService;
 import com.blogsphere.security.JwtUtils;
 import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,6 +28,9 @@ public class AuthController {
 
     @Autowired
     private JwtUtils jwtUtils;
+
+    @Autowired
+    private NotificationSseService notificationSseService;
 
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<JwtResponse>> register(@Valid @RequestBody RegisterRequest registerRequest) {
@@ -53,6 +57,7 @@ public class AuthController {
         }
 
         jwtUtils.revokeJwtToken(token);
+        notificationSseService.closeConnectionsForToken(token);
         return ResponseEntity.ok(ApiResponse.ok("Logout successful", null));
     }
 

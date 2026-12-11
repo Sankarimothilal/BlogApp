@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BlogSphere - Rohan Verma (Author Profile)</title>
+  <title>BlogSphere - Author Profile</title>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -12,40 +12,69 @@
   <header class="navbar" id="main-navbar"></header>
 
   <main class="main-content">
-    <div class="container" style="max-width: 860px;">
+    <div class="container" style="max-width: 880px;">
       
-      <!-- Author Profile Card (Screen 9 Mockup) -->
+      <!-- Author Profile Card with Scenic Pastel Mountain Banner -->
       <section class="profile-card">
-        <div class="profile-header-top">
-          <div class="profile-main-info">
-            <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" 
-                 id="author-avatar" class="profile-large-avatar" alt="Author">
-            <div class="profile-details">
-              <h2 id="author-name">Rohan Verma</h2>
-              <div class="profile-role" id="author-role">Author</div>
-              <p class="profile-bio" id="author-bio">Java Developer and Tech Blogger. I write about Java, Spring Boot and Web Development.</p>
-            </div>
-          </div>
-
-          <!-- Follow Button -->
-          <button class="btn btn-primary" id="btn-follow" onclick="handleFollow()" style="min-width: 90px;">
-            Follow
-          </button>
+        <div class="profile-cover-banner" aria-hidden="true">
+          <svg viewBox="0 0 1200 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#c4b5fd"/>
+                <stop offset="50%" stop-color="#a5b4fc"/>
+                <stop offset="100%" stop-color="#bfdbfe"/>
+              </linearGradient>
+              <linearGradient id="mtnFar" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#9381ff" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#c7d2fe" stop-opacity="0.7"/>
+              </linearGradient>
+              <linearGradient id="mtnNear" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#6366f1" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#a5b4fc" stop-opacity="0.8"/>
+              </linearGradient>
+            </defs>
+            <rect width="1200" height="220" fill="url(#skyGrad)"/>
+            <circle cx="960" cy="68" r="34" fill="#fff7ed" opacity="0.65"/>
+            <path d="M0 165 Q 190 85 380 140 T 760 115 T 1200 135 L 1200 220 L 0 220 Z" fill="url(#mtnFar)"/>
+            <path d="M0 185 Q 240 120 490 165 T 960 140 T 1200 175 L 1200 220 L 0 220 Z" fill="url(#mtnNear)"/>
+          </svg>
         </div>
 
-        <!-- Metrics Counters (Screen 9 Mockup) -->
-        <div class="profile-counters">
-          <div class="counter-item">
-            <strong id="counter-blogs">12</strong>
-            <span>Blogs</span>
+        <div class="profile-card-body">
+          <div class="profile-header-top">
+            <div class="profile-main-info">
+              <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" 
+                   onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80'"
+                   id="author-avatar" class="profile-large-avatar" alt="Author">
+              <div class="profile-details">
+                <div class="profile-name-row">
+                  <h2 id="author-name">Loading author…</h2>
+                  <span class="profile-role" id="author-role">Author</span>
+                </div>
+                <p class="profile-bio" id="author-bio"></p>
+              </div>
+            </div>
+
+            <!-- Follow Button -->
+            <button class="btn btn-primary" id="btn-follow" onclick="handleFollow()" style="min-width: 110px;" disabled>
+              Loading…
+            </button>
           </div>
-          <div class="counter-item">
-            <strong id="counter-followers">248</strong>
-            <span>Followers</span>
-          </div>
-          <div class="counter-item">
-            <strong id="counter-following">32</strong>
-            <span>Following</span>
+
+          <!-- Metrics Counters -->
+          <div class="profile-counters">
+            <div class="counter-item">
+              <strong id="counter-blogs">—</strong>
+              <span>Blogs</span>
+            </div>
+            <div class="counter-item">
+              <strong id="counter-followers">—</strong>
+              <span>Followers</span>
+            </div>
+            <div class="counter-item">
+              <strong id="counter-following">—</strong>
+              <span>Following</span>
+            </div>
           </div>
         </div>
       </section>
@@ -63,14 +92,10 @@
 
       <!-- About Tab Content -->
       <div id="author-about-content" class="content-box" style="display:none;">
-        <h4 style="margin-bottom:12px; font-weight:700;">About Rohan Verma</h4>
-        <p style="color:var(--text-muted); line-height:1.6; margin-bottom:16px;">
-          Passionate software engineer specialized in backend systems, Spring Boot microservices, high-throughput REST APIs, and modern cloud deployment architectures. Dedicated to sharing practical, real-world development guides for engineers worldwide.
+        <h4 id="about-heading" style="margin-bottom:12px; font-weight:700;">About Author</h4>
+        <p id="about-bio-text" style="color:var(--text-muted); line-height:1.6; margin-bottom:16px;">
+          Passionate writer sharing insights, tutorials, and real-world guides on BlogSphere.
         </p>
-        <div style="display:flex; gap:16px;">
-          <span style="font-size:0.88rem; color:var(--text-main);"><b>Location:</b> Bengaluru, India</span>
-          <span style="font-size:0.88rem; color:var(--text-main);"><b>Joined:</b> January 2024</span>
-        </div>
       </div>
 
     </div>
@@ -79,27 +104,65 @@
   <script src="assets/js/api.js"></script>
   <script src="assets/js/common.js"></script>
   <script>
-    let isFollowing = false;
-    let followersCount = 248;
-    let authorId = 2;
+    let isFollowing = null;
+    let followersCount = null;
+    let authorId = null;
+    let isOwnProfile = false;
 
     document.addEventListener('DOMContentLoaded', async () => {
       renderNavbar('authors');
 
       const urlParams = new URLSearchParams(window.location.search);
-      authorId = parseInt(urlParams.get('id') || '2', 10);
-
-      const user = API.auth.getCurrentUser();
+      authorId = Number(urlParams.get('id'));
+      const container = document.getElementById('author-posts-container');
       const followBtn = document.getElementById('btn-follow');
-      if (user && user.id === authorId) {
-        followBtn.textContent = 'Edit Profile';
-        followBtn.onclick = () => window.location.href = 'dashboard.html';
+      if (!Number.isSafeInteger(authorId) || authorId <= 0) {
+        document.getElementById('author-name').textContent = 'Author unavailable';
+        container.innerHTML = '<p style="color:var(--text-muted);">A valid author ID is required.</p>';
+        followBtn.textContent = 'Unavailable';
+        return;
       }
 
-      // Load Author's posts
+      const user = API.auth.getCurrentUser();
+      isOwnProfile = !!user && Number(user.id) === authorId;
+
       try {
-        const posts = await API.posts.getFeatured();
-        const container = document.getElementById('author-posts-container');
+        const profile = await API.users.getAuthorProfile(authorId);
+        document.title = `${profile.fullName} - BlogSphere`;
+        document.getElementById('author-name').textContent = profile.fullName;
+        const formattedRole = (profile.role || 'ROLE_AUTHOR').replace('ROLE_', '');
+        document.getElementById('author-role').textContent = formattedRole.charAt(0) + formattedRole.slice(1).toLowerCase();
+        document.getElementById('author-bio').textContent = profile.bio || '';
+        document.getElementById('about-heading').textContent = `About ${profile.fullName}`;
+        if (profile.bio) {
+          document.getElementById('about-bio-text').textContent = profile.bio;
+        }
+        if (profile.avatarUrl) document.getElementById('author-avatar').src = profile.avatarUrl;
+        document.getElementById('counter-blogs').textContent = profile.totalBlogs ?? '—';
+        followersCount = profile.followersCount;
+        document.getElementById('counter-followers').textContent = profile.followersCount ?? '—';
+        document.getElementById('counter-following').textContent = profile.followingCount ?? '—';
+        if (isOwnProfile) {
+          followBtn.disabled = false;
+          followBtn.textContent = 'Edit Profile';
+          followBtn.onclick = () => window.location.href = 'dashboard.html';
+        } else if (typeof profile.followedByCurrentUser === 'boolean') {
+          isFollowing = profile.followedByCurrentUser;
+          updateFollowBtn();
+        } else {
+          followBtn.textContent = 'Status unavailable';
+        }
+      } catch (err) {
+        console.error('Failed to load author profile:', err);
+        document.getElementById('counter-blogs').textContent = '—';
+        document.getElementById('counter-followers').textContent = '—';
+        document.getElementById('counter-following').textContent = '—';
+        followBtn.textContent = 'Status unavailable';
+      }
+
+      try {
+        const postPage = await API.users.getAuthorPosts(authorId, { status: 'PUBLISHED', page: 0, size: 10 });
+        const posts = Array.isArray(postPage?.content) ? postPage.content : [];
         if (!posts || posts.length === 0) {
           container.innerHTML = '<p style="color:var(--text-muted);">No published blogs found.</p>';
           return;
@@ -110,8 +173,8 @@
             <img src="${post.coverImage || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80'}" class="featured-card-thumb" alt="${post.title}">
             <div class="featured-card-body">
               <div>
-                <h3 class="featured-card-title">${post.title}</h3>
-                <div class="article-tags" style="margin-bottom:8px;">
+                <h3 class="featured-card-title"><a href="blog-detail.html?id=${post.id}">${post.title}</a></h3>
+                <div class="article-tags" style="margin-bottom:10px;">
                   <span class="badge" style="margin-bottom:0;">${post.category || 'Technology'}</span>
                   ${(post.tags || []).map(t => `<span class="tag-badge">#${t}</span>`).join('')}
                 </div>
@@ -120,9 +183,10 @@
               <div class="card-meta-row">
                 <div class="card-author-info">
                   <span>${formatTimeAgo(post.createdAt)}</span>
-                  <span>${post.viewCount || 1200} views</span>
+                  <span>&bull;</span>
+                  <span>${post.viewCount == null ? '—' : `${post.viewCount} views`}</span>
                 </div>
-                <a href="blog-detail.html?id=${post.id}" class="form-link" style="font-weight:600;">Read More</a>
+                <a href="blog-detail.html?id=${post.id}" class="view-all-link">Read More &rarr;</a>
               </div>
             </div>
           </div>
@@ -135,21 +199,30 @@
     });
 
     async function handleFollow() {
+      if (isOwnProfile || isFollowing === null) return;
+      const user = API.auth.getCurrentUser();
+      if (!user) {
+        if (confirm('Please login to follow authors! Go to login?')) window.location.href = 'login.html';
+        return;
+      }
+      const btn = document.getElementById('btn-follow');
+      if (btn.disabled) return;
+      btn.disabled = true;
       try {
         const res = await API.interactions.toggleFollow(authorId);
         isFollowing = res.following;
         followersCount = res.followersCount;
         updateFollowBtn();
       } catch (err) {
-        isFollowing = !isFollowing;
-        followersCount = isFollowing ? followersCount + 1 : followersCount - 1;
-        updateFollowBtn();
+        alert(err.message || 'Follow status could not be updated.');
+      } finally {
+        btn.disabled = false;
       }
     }
 
     function updateFollowBtn() {
       const btn = document.getElementById('btn-follow');
-      document.getElementById('counter-followers').textContent = followersCount;
+      document.getElementById('counter-followers').textContent = followersCount ?? '—';
       if (isFollowing) {
         btn.textContent = 'Following';
         btn.classList.remove('btn-primary');
@@ -159,6 +232,7 @@
         btn.classList.add('btn-primary');
         btn.classList.remove('btn-outline');
       }
+      btn.disabled = false;
     }
 
     function switchTab(tab) {

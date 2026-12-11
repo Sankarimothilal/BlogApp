@@ -1,62 +1,84 @@
-/* BlogSphere Design Tokens & Color Themes */
+/* BlogSphere Design Tokens & Color Themes (Purple-Indigo SaaS Design System) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
 :root {
-  /* Light Theme (Default - matching mockup) */
-  --bg-primary: #f8fafc;
+  /* Light Theme (Default - matching visual design) */
+  --bg-primary: #f6f4ff;
   --bg-surface: #ffffff;
-  --bg-surface-hover: #f1f5f9;
+  --bg-surface-soft: #faf9ff;
+  --bg-surface-hover: #f1edff;
   --bg-sidebar: #ffffff;
-  
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-light: #eff6ff;
+
+  --primary: #6d4aff;
+  --primary-end: #8b5cf6;
+  --primary-gradient: linear-gradient(135deg, #635bff 0%, #8b46ff 100%);
+  --primary-gradient-hover: linear-gradient(135deg, #564ef5 0%, #7c3aed 100%);
+  --primary-hover: #5b3df5;
+  --primary-light: #efeaff;
   --primary-text: #ffffff;
 
-  --text-main: #0f172a;
-  --text-muted: #64748b;
-  --text-subtle: #94a3b8;
+  --hero-bg: linear-gradient(135deg, #120d26 0%, #1d1440 52%, #291a5e 100%);
+  --sidebar-dark-bg: linear-gradient(180deg, #1b1440 0%, #241b54 100%);
+  --sidebar-admin-bg: linear-gradient(180deg, #f3f0ff 0%, #ebe5ff 100%);
+  --auth-bg: linear-gradient(135deg, #e2d9ff 0%, #f1e9ff 48%, #dceafe 100%);
 
-  --border-color: #e2e8f0;
-  --border-focus: #3b82f6;
+  --text-main: #181336;
+  --text-muted: #64617a;
+  --text-subtle: #8e8aa5;
 
-  --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
-  --card-shadow-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --modal-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  --border-color: #e8e3f8;
+  --border-focus: #7c5dfa;
 
-  --badge-bg: #eff6ff;
-  --badge-text: #2563eb;
+  --card-shadow: 0 4px 20px rgba(76, 56, 158, 0.06), 0 1px 3px rgba(24, 19, 54, 0.04);
+  --card-shadow-hover: 0 12px 30px rgba(93, 63, 211, 0.12), 0 4px 10px rgba(24, 19, 54, 0.05);
+  --modal-shadow: 0 24px 60px rgba(34, 24, 80, 0.18);
+  --btn-shadow: 0 6px 18px rgba(109, 74, 255, 0.28);
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --badge-bg: #ebe6ff;
+  --badge-text: #5d3df5;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
   --radius-full: 9999px;
 
-  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --transition: all 0.2s ease-in-out;
+  --font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 [data-theme="dark"] {
-  /* Dark Theme (Feature 21) */
-  --bg-primary: #0b0f19;
-  --bg-surface: #131b2e;
-  --bg-surface-hover: #1e293b;
-  --bg-sidebar: #10172a;
+  --bg-primary: #0f0b1e;
+  --bg-surface: #181230;
+  --bg-surface-soft: #1f183d;
+  --bg-surface-hover: #251d49;
+  --bg-sidebar: #16102c;
 
-  --primary: #3b82f6;
-  --primary-hover: #60a5fa;
-  --primary-light: rgba(59, 130, 246, 0.15);
+  --primary: #8b5cf6;
+  --primary-end: #a78bfa;
+  --primary-gradient: linear-gradient(135deg, #6d5dfc 0%, #9333ea 100%);
+  --primary-gradient-hover: linear-gradient(135deg, #7c6dff 0%, #a855f7 100%);
+  --primary-hover: #9f7aea;
+  --primary-light: rgba(139, 92, 246, 0.18);
   --primary-text: #ffffff;
 
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --text-subtle: #64748b;
+  --hero-bg: linear-gradient(135deg, #0d081d 0%, #191038 55%, #241654 100%);
+  --sidebar-dark-bg: linear-gradient(180deg, #130e2b 0%, #1c143d 100%);
+  --sidebar-admin-bg: linear-gradient(180deg, #1b1536 0%, #221b44 100%);
+  --auth-bg: linear-gradient(135deg, #120d26 0%, #1e1542 50%, #162040 100%);
 
-  --border-color: #1e293b;
-  --border-focus: #60a5fa;
+  --text-main: #f5f3ff;
+  --text-muted: #b6b0cf;
+  --text-subtle: #827ba0;
 
-  --card-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
-  --card-shadow-hover: 0 6px 12px rgba(0, 0, 0, 0.4);
-  --modal-shadow: 0 25px 30px rgba(0, 0, 0, 0.6);
+  --border-color: #2b224f;
+  --border-focus: #a78bfa;
 
-  --badge-bg: rgba(59, 130, 246, 0.2);
-  --badge-text: #93c5fd;
+  --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --card-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.48);
+  --modal-shadow: 0 25px 40px rgba(0, 0, 0, 0.65);
+  --btn-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+
+  --badge-bg: rgba(139, 92, 246, 0.22);
+  --badge-text: #c4b5fd;
 }

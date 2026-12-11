@@ -3,6 +3,7 @@ package com.blogsphere.service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.util.unit.DataSize;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -22,6 +23,9 @@ public class FileStorageService {
 
     @Value("${blogsphere.upload.dir:uploads}")
     private String uploadDir;
+
+    @Value("${blogsphere.upload.video-max-size:100MB}")
+    private DataSize videoMaxSize;
 
     public String storeFile(MultipartFile file) {
         if (file == null || file.isEmpty() || file.getSize() > AVATAR_MAX_SIZE) {
@@ -74,6 +78,59 @@ public class FileStorageService {
             return "/uploads/" + fileName;
         } catch (IOException ex) {
             throw new RuntimeException("Could not store file " + fileName + ". Please try again!", ex);
+        }
+    }
+
+    public String storeVideo(MultipartFile file) {
+        if (file == null || file.isEmpty() || file.getSize() > videoMaxSize.toBytes()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "Video must be between 1 byte and " + videoMaxSize.toBytes() + " bytes");
+        }
+
+        String originalFilename = StringUtils.cleanPath(file.getOriginalFilename() == null ? "" : file.getOriginalFilename());
+        int dotIndex = originalFilename.lastIndexOf('.');
+        if (dotIndex <= 0) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "Only MP4 and WebM videos are supported");
+        }
+        String extension = originalFilename.substring(dotIndex).toLowerCase(java.util.Locale.ROOT);
+        String contentType = file.getContentType();
+        boolean supportedType = switch (extension) {
+            case ".mp4" -> "video/mp4".equalsIgnoreCase(contentType);
+            case ".webm" -> "video/webm".equalsIgnoreCase(contentType);
+            default -> false;
+        };
+        if (!supportedType) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "Only MP4 and WebM videos are supported");
+        }
+
+        try (var input = file.getInputStream()) {
+            byte[] header = input.readNBytes(12);
+            boolean validVideo = switch (extension) {
+                case ".mp4" -> header.length >= 8
+                        && "ftyp".equals(new String(header, 4, 4, java.nio.charset.StandardCharsets.US_ASCII));
+                case ".webm" -> header.length >= 4
+                        && (header[0] & 0xff) == 0x1a && (header[1] & 0xff) == 0x45
+                        && (header[2] & 0xff) == 0xdf && (header[3] & 0xff) == 0xa3;
+                default -> false;
+            };
+            if (!validVideo) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.BAD_REQUEST, "Uploaded file is not a valid MP4 or WebM video");
+            }
+
+            String fileName = UUID.randomUUID() + extension;
+            Path targetLocation = Paths.get(uploadDir).toAbsolutePath().normalize();
+            Files.createDirectories(targetLocation);
+            try (var videoInput = file.getInputStream()) {
+                Files.copy(videoInput, targetLocation.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
+            }
+            return "/uploads/" + fileName;
+        } catch (IOException ex) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "Could not read uploaded video", ex);
         }
     }
 
@@ -139,7 +196,7 @@ public class FileStorageService {
             String fileName = UUID.randomUUID() + extension;
             Path targetLocation = Paths.get(uploadDir).toAbsolutePath().normalize();
             Files.createDirectories(targetLocation);
-            Files.copy(new ByteArrayInputStream(bytes), targetLocation.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(new ByteArrayInputStream(bytes), targetLocation.resolve(fileName));
             return "/uploads/" + fileName;
         } catch (IOException ex) {
             throw new org.springframework.web.server.ResponseStatusException(

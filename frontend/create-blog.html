@@ -14,20 +14,24 @@
   <main class="main-content">
     <div class="container" style="max-width: 860px;">
       
-      <!-- Editor Container (Screen 6 Mockup) -->
+      <!-- Editor Container -->
       <div class="editor-container">
-        <h2 class="editor-header">Create New Blog</h2>
+        <h2 class="editor-header">
+          <span style="color:var(--primary); display:inline-flex;" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </span>
+          <span id="editor-header-title">Create New Blog</span>
+        </h2>
 
-        <div id="editor-msg" style="display:none; padding:10px; border-radius:6px; font-size:0.88rem; margin-bottom:16px;"></div>
+        <div id="editor-msg" style="display:none; padding:10px 14px; border-radius:10px; font-size:0.88rem; margin-bottom:16px;"></div>
+        <div id="autosave-status" role="status" aria-live="polite" style="font-size:0.84rem; margin:-8px 0 14px; color:var(--text-muted);"></div>
 
         <form id="blog-form">
-          <!-- Title Input -->
           <div class="form-group">
             <label for="post-title">Title</label>
             <input type="text" id="post-title" placeholder="Enter blog title" required>
           </div>
 
-          <!-- Category & Tags (2 columns) -->
           <div class="editor-grid-2">
             <div class="form-group">
               <label for="post-category">Category</label>
@@ -46,13 +50,11 @@
             </div>
           </div>
 
-          <!-- Cover Image URL -->
           <div class="form-group">
             <label for="post-image">Cover Image URL (Optional)</label>
             <input type="url" id="post-image" placeholder="https://images.unsplash.com/...">
           </div>
 
-          <!-- Rich Text Formatting Toolbar (Screen 6 Mockup) -->
           <div class="form-group" style="margin-bottom:0;">
             <label>Content</label>
             <div class="editor-toolbar">
@@ -60,36 +62,54 @@
               <button type="button" class="toolbar-btn" onmousedown="preserveEditorSelection(event)" onclick="formatText('em')" title="Italic"><i>I</i></button>
               <button type="button" class="toolbar-btn" onmousedown="preserveEditorSelection(event)" onclick="formatText('u')" title="Underline"><u>U</u></button>
               <button type="button" class="toolbar-btn" onmousedown="preserveEditorSelection(event)" onclick="formatText('s')" title="Strikethrough"><s>S</s></button>
-              <span style="border-left:1px solid var(--border-color); height:16px; margin:0 4px;"></span>
+              <span style="border-left:1px solid var(--border-color); height:18px; margin:0 4px;"></span>
               <button type="button" class="toolbar-btn" onmousedown="preserveEditorSelection(event)" onclick="formatBlock('h1')" title="Heading 1">H1</button>
               <button type="button" class="toolbar-btn" onmousedown="preserveEditorSelection(event)" onclick="formatBlock('h2')" title="Heading 2">H2</button>
               <button type="button" class="toolbar-btn" onmousedown="preserveEditorSelection(event)" onclick="formatBlock('h3')" title="Heading 3">H3</button>
               <button type="button" class="toolbar-btn" onmousedown="preserveEditorSelection(event)" onclick="insertList('ul')" title="Bulleted list">• List</button>
               <button type="button" class="toolbar-btn" onmousedown="preserveEditorSelection(event)" onclick="insertList('ol')" title="Numbered list">1. List</button>
-              <span style="border-left:1px solid var(--border-color); height:16px; margin:0 4px;"></span>
+              <span style="border-left:1px solid var(--border-color); height:18px; margin:0 4px;"></span>
               <button type="button" class="toolbar-btn" onmousedown="preserveEditorSelection(event)" onclick="insertLink()" title="Insert Link">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
               </button>
               <button id="insert-image-button" type="button" class="toolbar-btn" onmousedown="preserveEditorSelection(event)" onclick="insertImage()" title="Upload and insert image">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
               </button>
+              <button id="insert-video-button" type="button" class="toolbar-btn" onmousedown="preserveEditorSelection(event)" onclick="insertVideo()" title="Upload and insert video">Video</button>
+              <button type="button" class="toolbar-btn" onmousedown="preserveEditorSelection(event)" onclick="insertExternalVideo()" title="Insert an external video URL">External video</button>
               <button type="button" class="toolbar-btn" onmousedown="preserveEditorSelection(event)" onclick="insertCode()" title="Code Block">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
               </button>
             </div>
-            <div id="editor-image-msg" role="status" aria-live="polite" style="display:none; padding:8px 10px; border-radius:6px; font-size:0.85rem; margin:8px 0;"></div>
+            <div id="editor-image-msg" role="status" aria-live="polite" style="display:none; padding:8px 10px; border-radius:8px; font-size:0.85rem; margin:8px 0;"></div>
             <input id="editor-image-file" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+            <div id="editor-video-msg" role="status" aria-live="polite" style="display:none; padding:8px 10px; border-radius:8px; font-size:0.85rem; margin:8px 0;"></div>
+            <input id="editor-video-file" type="file" accept=".mp4,.webm,video/mp4,video/webm" hidden>
 
-            <!-- Content Editable Body -->
-            <div id="editor-body" class="editor-textarea" contenteditable="true" 
-                 style="background:var(--bg-surface); border:1px solid var(--border-color); padding:16px; min-height:220px; outline:none;"
+            <div id="editor-body" class="editor-textarea" contenteditable="true"
+                 style="background:var(--bg-surface); border:1px solid var(--border-color); padding:16px; min-height:240px; outline:none;"
                  data-placeholder="Write your content here..."></div>
+            <div class="editor-media-actions">
+              <button type="button" id="remove-selected-media" class="toolbar-btn" aria-label="Remove selected media" title="Remove selected media" hidden onmousedown="event.preventDefault()" onclick="removeSelectedMedia()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>
+                <span>Remove</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Bottom Action Buttons (Screen 6 Mockup) -->
-          <div class="editor-actions">
-            <button type="button" class="btn btn-outline" onclick="submitPost('DRAFT', this)">Save as Draft</button>
-            <button type="button" class="btn btn-primary" onclick="submitPost('PUBLISHED', this)">Publish</button>
+          <div class="form-group" style="display:flex; align-items:center; gap:10px; margin-top:16px;">
+            <input type="checkbox" id="allow-comments" role="switch" checked style="width:20px; height:20px; accent-color:var(--primary); flex:0 0 auto;">
+            <label for="allow-comments" style="margin:0; cursor:pointer;">Allow Comments</label>
+            <span style="font-size:0.82rem; color:var(--text-muted);">Readers can comment when this is on.</span>
+          </div>
+
+          <!-- Bottom Action Bar -->
+          <div class="editor-actions" style="justify-content:space-between; align-items:center;">
+            <span id="autosave-footer-status" role="status" aria-live="polite" style="font-size:0.86rem; color:var(--text-muted); font-weight:500;"></span>
+            <button type="button" class="btn btn-primary" onclick="submitPost('PUBLISHED', this)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              Publish
+            </button>
           </div>
         </form>
 
@@ -102,6 +122,14 @@
   <script src="assets/js/common.js"></script>
   <script>
     let editId = null;
+    let isPublished = false;
+    let autosaveTimer = null;
+    let saveQueue = Promise.resolve();
+    let changeVersion = 0;
+    let savedVersion = 0;
+    let saveFailed = false;
+    let publishing = false;
+    let selectedEditorMedia = null;
 
     document.addEventListener('DOMContentLoaded', async () => {
       renderNavbar('create');
@@ -110,12 +138,13 @@
       editId = urlParams.get('id');
 
       if (editId) {
-        document.querySelector('.editor-header').textContent = 'Edit Blog';
+        document.getElementById('editor-header-title').textContent = 'Edit Blog';
         document.title = 'BlogSphere - Edit Blog';
 
         try {
           const post = await API.posts.getById(editId);
           if (post) {
+            isPublished = post.status === 'PUBLISHED';
             document.getElementById('post-title').value = post.title || '';
             if (post.category) {
               document.getElementById('post-category').value = post.category;
@@ -128,7 +157,10 @@
             }
             if (post.contentHtml) {
               document.getElementById('editor-body').innerHTML = post.contentHtml;
+              resolveEditorVideoUrls();
             }
+            document.getElementById('allow-comments').checked = post.allowComments !== false;
+            savedVersion = changeVersion;
           }
         } catch (err) {
           console.error('Failed to load post for editing:', err);
@@ -148,6 +180,46 @@
       if (selection && selection.rangeCount && editor.contains(selection.anchorNode)) {
         savedEditorRange = selection.getRangeAt(0).cloneRange();
       }
+    }
+
+    function resolveEditorVideoUrls() {
+      editorElement().querySelectorAll('video[src]').forEach(video => {
+        const resolved = resolveBackendVideoUrl(video.getAttribute('src'));
+        if (resolved) video.src = resolved;
+      });
+    }
+
+    function resolveBackendVideoUrl(value) {
+      try {
+        const resolved = new URL(value, API_ORIGIN);
+        if (resolved.origin !== API_ORIGIN || !/^\/uploads\/[A-Za-z0-9_-]+\.(?:mp4|webm)$/i.test(resolved.pathname)) return null;
+        return resolved.toString();
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function selectEditorMedia(media) {
+      if (selectedEditorMedia === media) return;
+      selectedEditorMedia?.classList.remove('media-node-selected');
+      selectedEditorMedia = media;
+      const removeButton = document.getElementById('remove-selected-media');
+      removeButton.disabled = !media;
+      removeButton.hidden = !media;
+      media?.classList.add('media-node-selected');
+    }
+
+    function removeSelectedMedia() {
+      if (!selectedEditorMedia || !editorElement().contains(selectedEditorMedia)) return;
+      const media = selectedEditorMedia;
+      selectEditorMedia(null);
+      media.remove();
+      const range = document.createRange();
+      range.selectNodeContents(editorElement());
+      range.collapse(false);
+      savedEditorRange = range;
+      editorElement().focus();
+      scheduleAutosave();
     }
 
     function preserveEditorSelection(event) {
@@ -175,6 +247,7 @@
       const range = restoreEditorSelection();
       if (!range) {
         editor.appendChild(node);
+        scheduleAutosave();
         return;
       }
       range.deleteContents();
@@ -190,6 +263,7 @@
       selection.removeAllRanges();
       selection.addRange(range);
       editor.focus();
+      scheduleAutosave();
     }
 
     function formatText(tag) {
@@ -222,6 +296,7 @@
           block.replaceWith(replacement);
         });
         rememberEditorSelection();
+        scheduleAutosave();
         return;
       }
       const heading = document.createElement(tag);
@@ -230,6 +305,7 @@
       range.insertNode(heading);
       range.selectNodeContents(heading);
       savedEditorRange = range.cloneRange();
+      scheduleAutosave();
     }
 
     function insertList(tag) {
@@ -259,6 +335,7 @@
       }
       range.selectNodeContents(list.lastElementChild);
       savedEditorRange = range.cloneRange();
+      scheduleAutosave();
     }
 
     function safeUrl(value, image = false) {
@@ -305,13 +382,153 @@
     }
 
     function insertImage() {
+      rememberEditorSelection();
       document.getElementById('editor-image-file').click();
     }
+
+    function insertVideo() {
+      rememberEditorSelection();
+      document.getElementById('editor-video-file').click();
+    }
+
+    function insertVideoNode(url) {
+      const video = document.createElement('video');
+      const backendUrl = resolveBackendVideoUrl(url);
+      if (!backendUrl) throw new Error('The uploaded video URL is not a valid backend media URL.');
+      video.src = backendUrl;
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.className = 'blog-video';
+      logVideoDiagnostics(video, 'editor');
+      insertAtSelection(video);
+      video.load();
+    }
+
+    function parseExternalVideoUrl(value) {
+      let url;
+      try { url = new URL(value.trim()); } catch (_) { return null; }
+      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return null;
+
+      const host = url.hostname.toLowerCase();
+      const youtubeHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'youtube-nocookie.com', 'www.youtube-nocookie.com'];
+      if (youtubeHosts.includes(host)) {
+        if (url.protocol !== 'https:') return null;
+        let videoId = '';
+        if (host === 'youtu.be') videoId = url.pathname.split('/').filter(Boolean)[0] || '';
+        else if (url.pathname === '/watch') videoId = url.searchParams.get('v') || '';
+        else videoId = url.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]{11})\/?$/)?.[1] || '';
+        if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return null;
+        return { kind: 'youtube', url: `https://www.youtube-nocookie.com/embed/${videoId}` };
+      }
+
+      if (url.protocol !== 'https:' || !/\.(?:mp4|webm)$/i.test(url.pathname)) return null;
+      return { kind: 'file', url: url.toString() };
+    }
+
+    function insertExternalVideo() {
+      const entered = prompt('Enter a direct HTTPS MP4/WebM URL or a YouTube video URL:');
+      if (!entered) return;
+      const external = parseExternalVideoUrl(entered);
+      if (!external) {
+        showVideoUploadMessage('Enter a direct HTTPS MP4/WebM URL or a valid YouTube URL.', 'error');
+        return;
+      }
+
+      if (external.kind === 'file') {
+        insertExternalVideoNode(external.url);
+      } else {
+        const frame = document.createElement('iframe');
+        frame.src = external.url;
+        frame.title = 'YouTube video';
+        frame.className = 'blog-video-embed';
+        frame.tabIndex = 0;
+        frame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+        frame.setAttribute('allowfullscreen', '');
+        frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        insertAtSelection(frame);
+      }
+      showVideoUploadMessage('External video inserted.', 'success');
+    }
+
+    function insertExternalVideoNode(url) {
+      const video = document.createElement('video');
+      video.src = url;
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.className = 'blog-video';
+      logVideoDiagnostics(video, 'editor');
+      insertAtSelection(video);
+      video.load();
+    }
+
+    function logVideoDiagnostics(video, context) {
+      const describe = () => ({
+        context,
+        src: video.getAttribute('src'),
+        currentSrc: video.currentSrc,
+        readyState: video.readyState,
+        networkState: video.networkState,
+        duration: video.duration,
+        errorCode: video.error?.code || null,
+        errorMessage: video.error?.message || null
+      });
+      ['loadedmetadata', 'canplay', 'error', 'stalled'].forEach(eventName => {
+        video.addEventListener(eventName, () => {
+          const report = describe();
+          if (eventName === 'error') console.error('[BlogSphere video]', eventName, report);
+          else console.info('[BlogSphere video]', eventName, report);
+        });
+      });
+      console.info('[BlogSphere video] source inserted', describe());
+    }
+
+    function showVideoUploadMessage(message, kind = 'info') {
+      const box = document.getElementById('editor-video-msg');
+      const styles = { info: ['#efeaff', '#5b3df5'], success: ['#dcfce7', '#15803d'], error: ['#fee2e2', '#b91c1c'] };
+      [box.style.background, box.style.color] = styles[kind] || styles.info;
+      box.textContent = message;
+      box.style.display = 'block';
+    }
+
+    document.getElementById('editor-video-file').addEventListener('change', async event => {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      const extension = /\.([^.]+)$/.exec(file.name)?.[1]?.toLowerCase();
+      const allowed = { mp4: 'video/mp4', webm: 'video/webm' };
+      if (!extension || !allowed[extension] || file.type !== allowed[extension]) {
+        showVideoUploadMessage('Choose a valid MP4 or WebM video.', 'error');
+        return;
+      }
+
+      const editor = editorElement();
+      const previousEditable = editor.contentEditable;
+      const controls = Array.from(document.querySelectorAll('.toolbar-btn, .editor-actions button'));
+      const previousControlStates = controls.map(control => ({ control, disabled: control.disabled }));
+      editor.contentEditable = 'false';
+      controls.forEach(control => { control.disabled = true; });
+      showVideoUploadMessage('Uploading video…', 'info');
+      try {
+        const uploaded = await API.media.uploadVideo(file);
+        const url = resolveBackendVideoUrl(uploaded.url);
+        if (!url) throw new Error('The server returned an invalid video URL.');
+        editor.contentEditable = previousEditable;
+        insertVideoNode(url);
+        showVideoUploadMessage('Video uploaded and inserted into the blog content.', 'success');
+      } catch (error) {
+        showVideoUploadMessage(`Video upload failed: ${error.message || 'Please try again.'}`, 'error');
+      } finally {
+        editor.contentEditable = previousEditable;
+        previousControlStates.forEach(({ control, disabled }) => { control.disabled = disabled; });
+      }
+    });
 
     function showImageUploadMessage(message, kind = 'info') {
       const box = document.getElementById('editor-image-msg');
       const styles = {
-        info: ['#eff6ff', '#1d4ed8'],
+        info: ['#efeaff', '#5b3df5'],
         success: ['#dcfce7', '#15803d'],
         error: ['#fee2e2', '#b91c1c']
       };
@@ -367,39 +584,142 @@
       insertAtSelection(pre);
     }
 
+    function currentPayload(status = 'DRAFT') {
+      const contentRoot = editorElement().cloneNode(true);
+      contentRoot.querySelectorAll('.media-node-selected').forEach(media => media.classList.remove('media-node-selected'));
+      contentRoot.querySelectorAll('video[src]').forEach(video => {
+        const source = resolveBackendVideoUrl(video.getAttribute('src'));
+        if (source) video.setAttribute('src', new URL(source).pathname);
+      });
+      const content = contentRoot.innerHTML.trim();
+      return {
+        title: document.getElementById('post-title').value.trim() || 'Untitled draft',
+        category: document.getElementById('post-category').value,
+        tags: document.getElementById('post-tags').value.split(',').map(tag => tag.trim()).filter(Boolean),
+        coverImage: document.getElementById('post-image').value.trim(),
+        content: content || '<p></p>',
+        allowComments: document.getElementById('allow-comments').checked,
+        status
+      };
+    }
+
+    function hasMeaningfulContent() {
+      const title = document.getElementById('post-title').value.trim();
+      const editor = editorElement();
+      return !!title || !!editor.textContent.trim() || !!editor.querySelector('img,video,iframe');
+    }
+
+    function setAutosaveStatus(message, kind = 'muted') {
+      const box = document.getElementById('autosave-status');
+      const footerBox = document.getElementById('autosave-footer-status');
+      const color = kind === 'error' ? '#b91c1c' : kind === 'success' ? '#15803d' : 'var(--text-muted)';
+      box.replaceChildren();
+      box.style.color = color;
+      box.append(document.createTextNode(message));
+      if (footerBox) {
+        footerBox.style.color = color;
+        footerBox.textContent = message;
+      }
+      if (kind === 'error') {
+        const retry = document.createElement('button');
+        retry.type = 'button'; retry.className = 'btn btn-outline btn-sm'; retry.textContent = 'Retry';
+        retry.style.marginLeft = '8px'; retry.addEventListener('click', () => queueAutosave(true));
+        box.append(retry);
+      }
+    }
+
+    function scheduleAutosave() {
+      if (isPublished || publishing || !hasMeaningfulContent()) return;
+      changeVersion++;
+      saveFailed = false;
+      setAutosaveStatus('Saving as draft...');
+      clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(() => queueAutosave(false), 2000);
+    }
+
+    function queueAutosave(immediate) {
+      if (isPublished || !hasMeaningfulContent()) return saveQueue;
+      clearTimeout(autosaveTimer);
+      saveQueue = saveQueue.then(async () => {
+        if (savedVersion === changeVersion && !saveFailed) return;
+        const version = changeVersion;
+        setAutosaveStatus('Saving as draft...');
+        try {
+          const result = editId
+            ? await API.posts.update(editId, currentPayload('DRAFT'))
+            : await API.posts.create(currentPayload('DRAFT'));
+          if (!editId && result?.id) {
+            editId = result.id;
+            history.replaceState(null, '', `${location.pathname}?id=${encodeURIComponent(editId)}`);
+          }
+          savedVersion = version;
+          saveFailed = false;
+          if (version === changeVersion) setAutosaveStatus('Saved as draft', 'success');
+          else queueAutosave(true);
+        } catch (error) {
+          saveFailed = true;
+          setAutosaveStatus(`Save failed: ${error.message || 'Please try again.'}`, 'error');
+        }
+      });
+      return saveQueue;
+    }
+
+    ['post-title', 'post-category', 'post-tags', 'post-image', 'allow-comments'].forEach(id => {
+      document.getElementById(id).addEventListener('input', scheduleAutosave);
+      document.getElementById(id).addEventListener('change', scheduleAutosave);
+    });
+    editorElement().addEventListener('input', scheduleAutosave);
+    editorElement().addEventListener('click', event => {
+      const media = event.target.closest('img, video, iframe.blog-video-embed');
+      selectEditorMedia(media && editorElement().contains(media) ? media : null);
+    });
+    editorElement().addEventListener('focusin', event => {
+      const media = event.target.closest('iframe.blog-video-embed');
+      if (media) selectEditorMedia(media);
+    });
+    editorElement().addEventListener('keydown', event => {
+      if (selectedEditorMedia && (event.key === 'Delete' || event.key === 'Backspace')) {
+        event.preventDefault();
+        removeSelectedMedia();
+      } else if (selectedEditorMedia && event.key.length === 1) {
+        selectEditorMedia(null);
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      if (!isPublished && hasMeaningfulContent() && savedVersion !== changeVersion) queueAutosave(true);
+    });
+    document.addEventListener('click', async event => {
+      const link = event.target.closest('a[href]');
+      if (!link || isPublished || !hasMeaningfulContent() || savedVersion === changeVersion) return;
+      const destination = new URL(link.href, location.href);
+      if (destination.href === location.href || destination.origin !== location.origin) return;
+      event.preventDefault();
+      clearTimeout(autosaveTimer);
+      await queueAutosave(true);
+      if (!saveFailed) location.href = destination.href;
+    }, true);
+
     async function submitPost(status, submitButton) {
       const title = document.getElementById('post-title').value.trim();
-      const category = document.getElementById('post-category').value;
-      const rawTags = document.getElementById('post-tags').value;
-      const coverImage = document.getElementById('post-image').value.trim();
       const content = document.getElementById('editor-body').innerHTML.trim();
       const msgBox = document.getElementById('editor-msg');
 
-      if (!title) {
+      if (status === 'PUBLISHED' && !title) {
         alert('Please provide a title');
         return;
       }
-      if (!content || content === '<br>') {
+      if (status === 'PUBLISHED' && (!content || content === '<br>')) {
         alert('Content cannot be empty');
         return;
       }
 
-      const tags = rawTags.split(',').map(t => t.trim()).filter(Boolean);
-
-      const payload = {
-        title,
-        category,
-        tags,
-        coverImage: coverImage || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80',
-        content,
-        status
-      };
+      const payload = currentPayload(status);
 
       const actionButtons = Array.from(document.querySelectorAll('.editor-actions button'));
       const previousButtonStates = actionButtons.map(button => ({
         button,
         disabled: button.disabled,
-        text: button.textContent
+        html: button.innerHTML
       }));
       actionButtons.forEach(button => { button.disabled = true; });
       if (submitButton) {
@@ -407,6 +727,13 @@
       }
 
       try {
+        publishing = status === 'PUBLISHED';
+        if (publishing) {
+          clearTimeout(autosaveTimer);
+          await queueAutosave(true);
+          if (saveFailed) throw new Error('The draft could not be saved. Retry before publishing.');
+          payload.title = title;
+        }
         let result;
         if (editId) {
           result = await API.posts.update(editId, payload);
@@ -421,7 +748,9 @@
         msgBox.style.color = '#15803d';
 
         setTimeout(() => {
-          window.location.href = `blog-detail.html?id=${editId || result.id || 2}`;
+          window.location.href = status === 'DRAFT'
+            ? 'dashboard.html'
+            : `blog-detail.html?id=${editId || result.id || 2}`;
         }, 1000);
       } catch (err) {
         msgBox.style.display = 'block';
@@ -429,9 +758,10 @@
         msgBox.style.color = '#b91c1c';
         msgBox.textContent = `Error: ${err.message || 'The request failed. Please try again.'}`;
       } finally {
-        previousButtonStates.forEach(({ button, disabled, text }) => {
+        publishing = false;
+        previousButtonStates.forEach(({ button, disabled, html }) => {
           button.disabled = disabled;
-          button.textContent = text;
+          button.innerHTML = html;
         });
       }
     }

@@ -5,72 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BlogSphere - Login</title>
   <link rel="stylesheet" href="assets/css/style.css">
-  <style>
-    .google-btn {
-      width: 100%;
-      padding: 10px;
-      font-size: 0.92rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      color: var(--text-main);
-      font-weight: 500;
-      transition: var(--transition);
-      margin-bottom: 16px;
-    }
-    .google-btn:hover {
-      background: var(--bg-surface-hover);
-      border-color: #cbd5e1;
-    }
-    .divider-row {
-      display: flex;
-      align-items: center;
-      margin: 16px 0;
-      color: var(--text-subtle);
-      font-size: 0.8rem;
-    }
-    .divider-row span:first-child,
-    .divider-row span:last-child {
-      flex: 1;
-      border-bottom: 1px solid var(--border-color);
-    }
-    .divider-row span:nth-child(2) {
-      padding: 0 10px;
-    }
-  </style>
 </head>
-<body>
+<body class="page-auth">
 
-  <!-- Minimal Top Navbar matching mockup -->
-  <header class="navbar">
-    <div class="nav-container">
-      <a href="index.html" class="brand-logo">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
-        BlogSphere
-      </a>
-      <ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-      </ul>
-      <div>
-        <button id="theme-toggle-btn" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Theme"></button>
-      </div>
-    </div>
-  </header>
+  <div class="auth-floating-bar">
+    <a href="index.html" class="btn btn-outline btn-sm" style="border-radius:999px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+      Home
+    </a>
+    <button id="theme-toggle-btn" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Theme"></button>
+  </div>
 
-  <!-- Login Card Form (Screen 2 Mockup + Google Login + Forgot Password Modal) -->
   <div class="auth-wrapper">
     <div class="auth-card">
-      
+      <a href="index.html" class="auth-card-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5 20 7v10l-8 4.5L4 17V7l8-4.5Z" fill="rgba(255,255,255,0.18)" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="m8.8 16 3.2-8.2L15.2 16M9.8 13.4h4.4" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>BlogSphere</span>
+      </a>
+
       <!-- Normal Login View -->
       <div id="login-view">
         <h2>Login</h2>
-        <div id="error-msg" style="color:#ef4444; font-size:0.85rem; margin-bottom:14px; display:none;"></div>
+        <p class="auth-subtitle">Welcome back! Please sign in to continue.</p>
+        <div id="error-msg" style="color:#dc2626; background:#fee2e2; padding:10px 12px; border-radius:10px; font-size:0.84rem; margin-bottom:16px; display:none; text-align:left;"></div>
 
-        <!-- Google Login Option (Feature 2) -->
+        <form class="auth-form" id="login-form">
+          <div class="form-group">
+            <div class="input-icon-wrap">
+              <span class="input-leading-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              </span>
+              <input type="email" id="email" placeholder="Enter your email" required value="rohan@blogsphere.com" aria-label="Email">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="input-icon-wrap input-with-icon">
+              <span class="input-leading-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input type="password" id="password" placeholder="Enter your password" required value="password123" aria-label="Password">
+              <span class="input-toggle-icon" onclick="togglePasswordVisibility('password', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="form-meta">
+            <a href="javascript:void(0)" onclick="toggleForgotPasswordView()" class="form-link">Forgot Password?</a>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:0.96rem;">Login</button>
+        </form>
+
+        <div class="divider-row">
+          <span></span>
+          <span>OR</span>
+          <span></span>
+        </div>
+
         <button type="button" class="google-btn" onclick="handleGoogleLogin()">
           <svg width="18" height="18" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
@@ -81,105 +79,81 @@
           Continue with Google
         </button>
 
-        <div class="divider-row">
-          <span></span>
-          <span>or sign in with email</span>
-          <span></span>
-        </div>
-
-        <form class="auth-form" id="login-form">
-          <div class="form-group">
-            <label for="email">Email</label>
-            <input type="email" id="email" placeholder="Enter your email" required value="rohan@blogsphere.com">
-          </div>
-
-          <div class="form-group">
-            <label for="password">Password</label>
-            <div class="input-with-icon">
-              <input type="password" id="password" placeholder="Enter your password" required value="password123">
-              <span class="input-toggle-icon" onclick="togglePasswordVisibility('password', this)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-              </span>
-            </div>
-          </div>
-
-          <!-- Forgot Password Option (Feature 1) -->
-          <div class="form-meta">
-            <a href="javascript:void(0)" onclick="toggleForgotPasswordView()" class="form-link">Forgot Password?</a>
-          </div>
-
-          <button type="submit" class="btn btn-primary" style="width:100%; padding:10px; font-size:0.95rem;">Login</button>
-        </form>
-
         <div class="auth-footer">
           Don't have an account? <a href="register.html">Register</a>
         </div>
       </div>
 
-      <!-- Password Reset View (Matching Exact Screenshot 2 - Verification Code in Mail) -->
+      <!-- Password Reset View -->
       <div id="forgot-password-view" style="display:none;">
-        <!-- Header with Info Icon matching Screenshot 2 -->
-        <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
-          <div style="width:26px; height:26px; border-radius:50%; background:#2563eb; display:flex; align-items:center; justify-content:center; color:#ffffff; font-weight:700; font-family:serif; font-size:15px; flex-shrink:0;">
-            i
-          </div>
-          <h2 style="font-size:1.35rem; font-weight:700; margin:0; color:var(--text-main);">Password Reset</h2>
+        <div class="forgot-envelope-badge" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect width="20" height="16" x="2" y="4" rx="3" fill="#dcd2ff" stroke="#6d4aff"/>
+            <path d="m3 7 7.89 5.26a2 2 0 0 0 2.22 0L21 7" stroke="#6d4aff" stroke-linecap="round"/>
+          </svg>
         </div>
-
-        <p id="reset-view-subtitle" style="font-size:0.92rem; color:var(--text-muted); line-height:1.5; margin-bottom:20px;">
-          Forgot your password? Enter your email address, and we'll send you a verification code to reset it.
+        <h2>Forgot Password?</h2>
+        <p id="reset-view-subtitle" class="auth-subtitle">
+          Enter your email and we will send you a verification code to reset your password.
         </p>
 
-        <div id="reset-msg" style="display:none; padding:10px 14px; border-radius:8px; font-size:0.85rem; margin-bottom:16px;"></div>
+        <div id="reset-msg" style="display:none; padding:10px 14px; border-radius:10px; font-size:0.84rem; margin-bottom:16px; text-align:left;"></div>
 
-        <!-- Step 1: Request Code (Exact match to screenshot 2) -->
         <form class="auth-form" id="reset-step1-form" onsubmit="handleSendResetCode(event)">
-          <div class="form-group" style="margin-bottom:22px;">
-            <input type="email" id="reset-email" placeholder="Email address" required value="rohan@blogsphere.com" style="width:100%; padding:12px 14px; font-size:0.95rem; border-radius:8px;">
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-            <a href="javascript:void(0)" onclick="toggleForgotPasswordView()" style="font-size:0.88rem; color:var(--text-muted); text-decoration:none;">&larr; Back to Login</a>
-            <button type="submit" id="btn-send-code" class="btn btn-primary" style="padding:10px 24px; border-radius:8px; font-weight:600; font-size:0.95rem;">Continue</button>
-          </div>
-        </form>
-
-        <!-- Step 2: Verify the emailed code before allowing a password change -->
-        <form class="auth-form" id="reset-step2-form" style="display:none;" onsubmit="handleVerifyResetCode(event)">
-          <div id="reset-verification-fields">
-          <div class="form-group" style="margin-bottom:14px;">
-            <label for="reset-code" style="font-size:0.85rem; font-weight:600;">Verification Code</label>
-            <input type="text" id="reset-code" placeholder="Enter 6-digit code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required style="width:100%; padding:10px 14px; font-size:1rem; letter-spacing:3px; font-weight:600; text-align:center; border-radius:8px;">
-          </div>
-          <button type="submit" id="btn-verify-reset" class="btn btn-primary" style="width:100%; padding:11px; font-size:0.95rem; font-weight:600; border-radius:8px; margin-bottom:14px;">Verify Code</button>
-          </div>
-
-          <div id="reset-password-fields" style="display:none;">
-          <div class="form-group" style="margin-bottom:14px;">
-            <label for="reset-new-password" style="font-size:0.85rem; font-weight:600;">New Password</label>
-            <div class="input-with-icon">
-              <input type="password" id="reset-new-password" placeholder="Create new password" required minlength="8" maxlength="72" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,72}" title="Use at least 8 characters with uppercase and lowercase letters and a number." disabled style="width:100%; padding:10px 14px; font-size:0.95rem; border-radius:8px;">
-              <span class="input-toggle-icon" onclick="togglePasswordVisibility('reset-new-password', this)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <div class="form-group">
+            <div class="input-icon-wrap">
+              <span class="input-leading-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
               </span>
+              <input type="email" id="reset-email" placeholder="Enter your email" required value="rohan@blogsphere.com">
             </div>
           </div>
 
-          <div class="form-group" style="margin-bottom:20px;">
-            <label for="reset-confirm-password" style="font-size:0.85rem; font-weight:600;">Confirm Password</label>
-            <input type="password" id="reset-confirm-password" placeholder="Confirm new password" required minlength="8" maxlength="72" disabled style="width:100%; padding:10px 14px; font-size:0.95rem; border-radius:8px;">
-          </div>
+          <button type="submit" id="btn-send-code" class="btn btn-primary" style="width:100%; padding:12px; font-size:0.95rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            Send Reset Code
+          </button>
 
-          <button type="button" id="btn-submit-reset" class="btn btn-primary" onclick="handleResetPassword()" style="width:100%; padding:11px; font-size:0.95rem; font-weight:600; border-radius:8px; margin-bottom:14px;">Reset Password</button>
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem;">
-            <a href="javascript:void(0)" onclick="backToStep1()" style="color:var(--text-muted); text-decoration:none;">&larr; Change email</a>
-            <button type="button" id="btn-resend-reset" onclick="resendResetCode()" style="border:0; background:none; color:var(--primary); text-decoration:none; font-weight:600; cursor:pointer;">Resend code</button>
+          <div style="text-align:center; margin-top:16px;">
+            <a href="javascript:void(0)" onclick="toggleForgotPasswordView()" class="form-link">&larr; Back to Login</a>
           </div>
         </form>
 
-        <div class="auth-footer" style="margin-top:20px; font-size:0.85rem;">
+        <form class="auth-form" id="reset-step2-form" style="display:none;" onsubmit="handleVerifyResetCode(event)">
+          <div id="reset-verification-fields">
+            <div class="form-group">
+              <label for="reset-code">Verification Code</label>
+              <input type="text" id="reset-code" placeholder="Enter 6-digit code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required style="letter-spacing:4px; font-weight:700; text-align:center;">
+            </div>
+            <button type="submit" id="btn-verify-reset" class="btn btn-primary" style="width:100%; padding:12px; font-size:0.95rem; margin-bottom:14px;">Verify Code</button>
+          </div>
+
+          <div id="reset-password-fields" style="display:none;">
+            <div class="form-group">
+              <label for="reset-new-password">New Password</label>
+              <div class="input-with-icon">
+                <input type="password" id="reset-new-password" placeholder="Create new password" required minlength="8" maxlength="72" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,72}" title="Use at least 8 characters with uppercase and lowercase letters and a number." disabled>
+                <span class="input-toggle-icon" onclick="togglePasswordVisibility('reset-new-password', this)">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="reset-confirm-password">Confirm Password</label>
+              <input type="password" id="reset-confirm-password" placeholder="Confirm new password" required minlength="8" maxlength="72" disabled>
+            </div>
+
+            <button type="button" id="btn-submit-reset" class="btn btn-primary" onclick="handleResetPassword()" style="width:100%; padding:12px; font-size:0.95rem; margin-bottom:14px;">Reset Password</button>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem;">
+            <a href="javascript:void(0)" onclick="backToStep1()" style="color:var(--text-muted);">&larr; Change email</a>
+            <button type="button" id="btn-resend-reset" onclick="resendResetCode()" class="form-link">Resend code</button>
+          </div>
+        </form>
+
+        <div class="auth-footer" style="margin-top:18px; font-size:0.84rem;">
           Or visit the <a href="forgot-password.html">dedicated reset page</a>
         </div>
       </div>
@@ -205,7 +179,6 @@
     let resetAuthorizationToken = '';
     let resetResendTimer = null;
 
-    // Toggle between Login & Forgot Password (Feature 1 - Image 2 match)
     function toggleForgotPasswordView() {
       const loginView = document.getElementById('login-view');
       const forgotView = document.getElementById('forgot-password-view');
@@ -228,7 +201,7 @@
       if (resetResendTimer) clearInterval(resetResendTimer);
       document.getElementById('reset-step1-form').style.display = 'block';
       document.getElementById('reset-step2-form').style.display = 'none';
-      document.getElementById('reset-view-subtitle').textContent = "Forgot your password? Enter your email address, and we'll send you a verification code to reset it.";
+      document.getElementById('reset-view-subtitle').textContent = "Enter your email and we will send you a verification code to reset your password.";
       document.getElementById('reset-verification-fields').style.display = 'block';
       document.getElementById('reset-password-fields').style.display = 'none';
       document.getElementById('reset-new-password').disabled = true;
@@ -243,8 +216,8 @@
     function showResetMessage(message, isError = false) {
       const msgBox = document.getElementById('reset-msg');
       msgBox.style.display = 'block';
-      msgBox.style.background = isError ? '#fee2e2' : '#dbeafe';
-      msgBox.style.color = isError ? '#b91c1c' : '#1e40af';
+      msgBox.style.background = isError ? '#fee2e2' : '#efeaff';
+      msgBox.style.color = isError ? '#b91c1c' : '#5b3df5';
       msgBox.textContent = message;
     }
 
@@ -310,7 +283,7 @@
       } finally {
         if (btn.id === 'btn-send-code' || !cooldownStarted) {
           btn.disabled = false;
-          btn.textContent = btn.id === 'btn-send-code' ? 'Continue' : 'Resend code';
+          btn.textContent = btn.id === 'btn-send-code' ? 'Send Reset Code' : 'Resend code';
         }
       }
     }
@@ -388,7 +361,7 @@
         btn.textContent = 'Reset Password';
       }
     }
-    // Google Login Handler (Feature 2)
+
     function handleGoogleLogin() {
       try {
         window.location.href = 'http://localhost:8080/oauth2/authorization/google';

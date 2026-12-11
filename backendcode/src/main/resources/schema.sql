@@ -43,11 +43,23 @@ CREATE TABLE IF NOT EXISTS posts (
     content_html LONGTEXT NOT NULL,
     cover_image VARCHAR(255),
     status VARCHAR(20) NOT NULL DEFAULT 'PUBLISHED',
+    allow_comments BOOLEAN NOT NULL DEFAULT TRUE,
     view_count BIGINT DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+);
+
+-- Additive view-deduplication table; historical posts.view_count values are retained.
+CREATE TABLE IF NOT EXISTS post_view_dedup (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    post_id BIGINT NOT NULL,
+    viewer_key CHAR(64) NOT NULL,
+    viewed_at TIMESTAMP NOT NULL,
+    UNIQUE KEY uq_post_viewer (post_id, viewer_key),
+    KEY idx_post_view_dedup_viewed_at (viewed_at),
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
 );
 
 -- 5. Post Tags Mapping Table
@@ -111,6 +123,7 @@ CREATE TABLE IF NOT EXISTS reports (
     post_id BIGINT NOT NULL,
     reported_by_id BIGINT NOT NULL,
     reason VARCHAR(255) NOT NULL,
+    description TEXT,
     status VARCHAR(20) DEFAULT 'PENDING',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
@@ -129,6 +142,19 @@ CREATE TABLE IF NOT EXISTS notifications (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- Author access requests submitted by reader accounts
+CREATE TABLE IF NOT EXISTS author_requests (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    reason VARCHAR(500) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at TIMESTAMP NULL,
+    INDEX idx_author_request_status_created (status, created_at),
+    INDEX idx_author_request_user_status (user_id, status),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- 12. Reading History Table

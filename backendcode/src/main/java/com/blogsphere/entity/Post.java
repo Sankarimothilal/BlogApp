@@ -48,6 +48,9 @@ public class Post {
     @Column(nullable = false, length = 20)
     private String status = "PUBLISHED"; // "DRAFT" or "PUBLISHED"
 
+    @Column(name = "allow_comments", nullable = false, columnDefinition = "BOOLEAN DEFAULT TRUE")
+    private boolean allowComments = true;
+
     @Column(name = "view_count")
     private Long viewCount = 0L;
 
@@ -138,6 +141,10 @@ public class Post {
     public void setStatus(String status) {
         this.status = status;
     }
+
+    public boolean isAllowComments() { return allowComments; }
+
+    public void setAllowComments(boolean allowComments) { this.allowComments = allowComments; }
 
     public Long getViewCount() {
         return viewCount;

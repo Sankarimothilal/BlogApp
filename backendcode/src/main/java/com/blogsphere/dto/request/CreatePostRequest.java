@@ -6,19 +6,19 @@ import java.util.List;
 
 public class CreatePostRequest {
 
-    @NotBlank(message = "Title is required")
     private String title;
 
     private String category; // category name or id
 
     private List<String> tags; // e.g. ["java", "springboot", "web"]
 
-    @NotBlank(message = "Content cannot be empty")
     private String content;
 
     private String summary;
 
     private String coverImage;
+
+    private Boolean allowComments;
 
     @NotBlank(message = "Status is required")
     @Pattern(regexp = "(?i)^(DRAFT|PUBLISHED)$", message = "Status must be DRAFT or PUBLISHED")
@@ -73,6 +73,10 @@ public class CreatePostRequest {
     public void setCoverImage(String coverImage) {
         this.coverImage = coverImage;
     }
+
+    public Boolean getAllowComments() { return allowComments; }
+
+    public void setAllowComments(Boolean allowComments) { this.allowComments = allowComments; }
 
     public String getStatus() {
         return status;

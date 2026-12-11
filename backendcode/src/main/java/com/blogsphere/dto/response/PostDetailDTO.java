@@ -11,6 +11,8 @@ public class PostDetailDTO {
     private String summary;
     private String contentHtml;
     private String coverImage;
+    private String status;
+    private boolean allowComments = true;
     private String category;
     private List<String> tags;
     private Long authorId;
@@ -69,6 +71,12 @@ public class PostDetailDTO {
     public String getCoverImage() {
         return coverImage;
     }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public boolean isAllowComments() { return allowComments; }
+    public void setAllowComments(boolean allowComments) { this.allowComments = allowComments; }
 
     public void setCoverImage(String coverImage) {
         this.coverImage = coverImage;

@@ -16,6 +16,7 @@ import java.util.Optional;
 public interface ReadingHistoryRepository extends JpaRepository<ReadingHistory, Long> {
     Optional<ReadingHistory> findByUserAndPost(User user, Post post);
     List<ReadingHistory> findByUserOrderByViewedAtDesc(User user);
+    List<ReadingHistory> findTop5ByUserAndPost_StatusOrderByViewedAtDesc(User user, String status);
     long countByUser(User user);
     void deleteByUser(User user);
 

@@ -6,31 +6,8 @@
   <title>BlogSphere - Admin Dashboard</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <style>
-    .admin-tab-btn {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 9px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.88rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      transition: var(--transition);
-      cursor: pointer;
-      width: 100%;
-      text-align: left;
-    }
-    .admin-tab-btn:hover {
-      background: var(--bg-surface-hover);
-      color: var(--text-main);
-    }
-    .admin-tab-btn.active {
-      background: var(--primary-light);
-      color: var(--primary);
-      font-weight: 600;
-    }
     .badge-role-admin { background: #fee2e2; color: #b91c1c; }
-    .badge-role-author { background: #eff6ff; color: #2563eb; }
+    .badge-role-author { background: #efeaff; color: #5b3df5; }
     .badge-role-reader { background: #f1f5f9; color: #475569; }
   </style>
 </head>
@@ -45,14 +22,24 @@
       <!-- Admin Dashboard Grid -->
       <div class="dashboard-grid">
         
-        <!-- Admin Sidebar with Interactive Navigation (Issue 2: No more alert popups!) -->
-        <aside class="dashboard-sidebar">
+        <!-- Soft Lavender Admin Sidebar -->
+        <aside class="dashboard-sidebar admin-sidebar">
+          <div class="sidebar-brand-row">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2.5 20 7v10l-8 4.5L4 17V7l8-4.5Z" fill="rgba(255,255,255,0.18)" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="m8.8 16 3.2-8.2L15.2 16M9.8 13.4h4.4" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span>BlogSphere</span>
+          </div>
+
           <div class="sidebar-profile" style="cursor:pointer;" onclick="switchAdminTab('settings')" title="Admin Settings">
-            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" 
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80'"
                  id="admin-sidebar-avatar" class="sidebar-avatar" alt="Admin">
             <div class="sidebar-profile-info">
               <h4 id="admin-sidebar-name">Admin</h4>
-              <span style="color:var(--primary); font-weight:600;">Super Administrator</span>
+              <span style="font-weight:600;">Super Administrator</span>
             </div>
           </div>
 
@@ -66,19 +53,14 @@
             <li class="sidebar-nav-item">
               <button class="admin-tab-btn" id="btn-tab-users" onclick="switchAdminTab('users')">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                Users Management
+                Users
               </button>
             </li>
             <li class="sidebar-nav-item">
-              <button class="admin-tab-btn" id="btn-tab-comments" onclick="switchAdminTab('comments')">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                Comments Moderation
-              </button>
-            </li>
-            <li class="sidebar-nav-item">
-              <button class="admin-tab-btn" id="btn-tab-reports" onclick="switchAdminTab('reports')">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
-                Reported Content
+              <button class="admin-tab-btn" id="btn-tab-author-requests" onclick="openAuthorRequestsFromNotification()" aria-label="Author Requests, open and mark request notifications read">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10 21h4"/></svg>
+                <span>Author Requests</span>
+                <span id="author-request-pending-count" class="badge" hidden style="margin-left:auto; margin-bottom:0;">0</span>
               </button>
             </li>
             <li class="sidebar-nav-item">
@@ -86,6 +68,18 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
                 Categories
               </a>
+            </li>
+            <li class="sidebar-nav-item">
+              <button class="admin-tab-btn" id="btn-tab-comments" onclick="switchAdminTab('comments')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Comments
+              </button>
+            </li>
+            <li class="sidebar-nav-item">
+              <button class="admin-tab-btn" id="btn-tab-reports" onclick="switchAdminTab('reports')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+                Reported Content
+              </button>
             </li>
             <li class="sidebar-nav-item">
               <button class="admin-tab-btn" id="btn-tab-settings" onclick="switchAdminTab('settings')">
@@ -107,24 +101,36 @@
 
           <!-- 1. DASHBOARD OVERVIEW VIEW -->
           <div id="admin-view-dashboard">
-            <h2 style="font-size:1.6rem; font-weight:700; margin-bottom:24px;">Admin Dashboard</h2>
+            <h2 style="font-size:1.7rem; font-weight:800; letter-spacing:-0.02em; margin-bottom:22px;">Admin Dashboard</h2>
 
-            <!-- 4 Metrics -->
+            <!-- 4 Pastel KPI Metrics -->
             <div class="stats-row">
-              <div class="stat-card">
-                <div class="stat-card-value" id="admin-users">250</div>
+              <div class="stat-card pastel-purple">
+                <div class="stat-icon-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div class="stat-card-value" id="admin-users">...</div>
                 <div class="stat-card-label">Total Users</div>
               </div>
-              <div class="stat-card">
-                <div class="stat-card-value" id="admin-blogs">120</div>
+              <div class="stat-card pastel-blue">
+                <div class="stat-icon-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg>
+                </div>
+                <div class="stat-card-value" id="admin-blogs">...</div>
                 <div class="stat-card-label">Total Blogs</div>
               </div>
-              <div class="stat-card">
-                <div class="stat-card-value" id="admin-reported">18</div>
+              <div class="stat-card pastel-amber">
+                <div class="stat-icon-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+                </div>
+                <div class="stat-card-value" id="admin-reported">...</div>
                 <div class="stat-card-label">Reported</div>
               </div>
-              <div class="stat-card">
-                <div class="stat-card-value" id="admin-pending">5</div>
+              <div class="stat-card pastel-pink">
+                <div class="stat-icon-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="stat-card-value" id="admin-pending">...</div>
                 <div class="stat-card-label">Pending</div>
               </div>
             </div>
@@ -144,6 +150,7 @@
                       <th>Blog Title</th>
                       <th>Reported By</th>
                       <th>Reason</th>
+                      <th>Status</th>
                       <th style="text-align:right;">Action</th>
                     </tr>
                   </thead>
@@ -155,11 +162,19 @@
             </div>
           </div>
 
-          <!-- 2. USERS MANAGEMENT VIEW (Issue 2) -->
+          <div id="admin-view-author-requests" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+              <h2 style="font-size:1.5rem; font-weight:800;">Author Requests</h2>
+              <button class="btn btn-outline btn-sm" onclick="loadAuthorRequests()">Refresh</button>
+            </div>
+            <div id="author-requests-container" class="content-box"></div>
+          </div>
+
+          <!-- 2. USERS MANAGEMENT VIEW -->
           <div id="admin-view-users" style="display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-              <h2 style="font-size:1.5rem; font-weight:700;">Users Management</h2>
-              <span id="user-count-badge" class="badge">5 Users</span>
+              <h2 style="font-size:1.5rem; font-weight:800;">Users Management</h2>
+              <span id="user-count-badge" class="badge" style="margin-bottom:0;">0 Users</span>
             </div>
 
             <div class="content-box">
@@ -182,11 +197,11 @@
             </div>
           </div>
 
-          <!-- 3. COMMENTS MODERATION VIEW (Issue 2) -->
+          <!-- 3. COMMENTS MODERATION VIEW -->
           <div id="admin-view-comments" style="display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-              <h2 style="font-size:1.5rem; font-weight:700;">Comments Moderation</h2>
-              <span id="comments-count-badge" class="badge">Moderation Queue</span>
+              <h2 style="font-size:1.5rem; font-weight:800;">Comments Moderation</h2>
+              <span id="comments-count-badge" class="badge" style="margin-bottom:0;">Moderation Queue</span>
             </div>
 
             <div class="content-box">
@@ -211,7 +226,7 @@
 
           <!-- 4. FULL REPORTS VIEW -->
           <div id="admin-view-reports" style="display:none;">
-            <h2 style="font-size:1.5rem; font-weight:700; margin-bottom:20px;">Reported Content Queue</h2>
+            <h2 style="font-size:1.5rem; font-weight:800; margin-bottom:20px;">Reported Content Queue</h2>
             <div class="content-box">
               <div style="overflow-x:auto;">
                 <table class="data-table">
@@ -230,9 +245,9 @@
             </div>
           </div>
 
-          <!-- 5. ADMIN SETTINGS VIEW (Issue 3) -->
+          <!-- 5. ADMIN SETTINGS VIEW -->
           <div id="admin-view-settings" style="display:none;">
-            <h2 style="font-size:1.5rem; font-weight:700; margin-bottom:20px;">Admin Account Settings</h2>
+            <h2 style="font-size:1.5rem; font-weight:800; margin-bottom:20px;">Admin Account Settings</h2>
             
             <div class="content-box" style="margin-bottom:24px;">
               <h3 class="content-box-header">Admin Profile &amp; Picture</h3>
@@ -245,7 +260,7 @@
                   <label for="admin-avatar-url">Avatar Photo URL</label>
                   <input type="url" id="admin-avatar-url" value="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80">
                 </div>
-                <div id="admin-save-msg" style="display:none; padding:10px; border-radius:6px; font-size:0.85rem; margin-bottom:14px;"></div>
+                <div id="admin-save-msg" style="display:none; padding:10px; border-radius:8px; font-size:0.85rem; margin-bottom:14px;"></div>
                 <button type="submit" class="btn btn-primary">Save Changes</button>
               </form>
             </div>
@@ -261,7 +276,7 @@
                   <label for="admin-new-pass">New Password</label>
                   <input type="password" id="admin-new-pass" placeholder="••••••••" required minlength="6">
                 </div>
-                <div id="admin-pass-msg" style="display:none; padding:10px; border-radius:6px; font-size:0.85rem; margin-bottom:14px;"></div>
+                <div id="admin-pass-msg" style="display:none; padding:10px; border-radius:8px; font-size:0.85rem; margin-bottom:14px;"></div>
                 <button type="submit" class="btn btn-outline">Update Password</button>
               </form>
             </div>
@@ -278,9 +293,16 @@
   <script src="assets/js/common.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
+      let user = API.auth.getCurrentUser();
+      if (user) {
+        try {
+          user = await API.users.refreshCurrentUserProfile() || user;
+        } catch (error) {
+          // Continue with cached profile if backend is temporarily unavailable.
+        }
+      }
       renderNavbar();
 
-      const user = API.auth.getCurrentUser();
       if (user) {
         document.getElementById('admin-sidebar-name').textContent = user.fullName || "Admin";
         if (user.avatarUrl) {
@@ -291,6 +313,16 @@
       }
 
       loadDashboardData();
+      refreshNotificationUnreadCount();
+      const requestedTab = new URLSearchParams(window.location.search).get('tab');
+      if (requestedTab === 'author-requests') switchAdminTab('author-requests');
+      else loadAuthorRequests();
+    });
+
+    window.addEventListener('blogsphere:notification', event => {
+      if (event.detail?.type !== 'AUTHOR_REQUEST_SUBMITTED') return;
+      refreshNotificationUnreadCount();
+      loadAuthorRequests();
     });
 
     async function loadDashboardData() {
@@ -303,7 +335,7 @@
         if (!stats) throw new Error('The server returned no dashboard data.');
         errorMessage.style.display = 'none';
         document.getElementById('admin-users').textContent = stats.totalUsers ?? 0;
-        document.getElementById('admin-blogs').textContent = stats.totalBlogs ?? 0;
+        document.getElementById('admin-blogs').textContent = stats.totalBlogs ?? '—';
         document.getElementById('admin-reported').textContent = stats.reportedCount ?? 0;
         document.getElementById('admin-pending').textContent = stats.pendingReportsCount ?? 0;
 
@@ -314,7 +346,7 @@
         errorMessage.textContent = `Failed to load dashboard data: ${err.message || 'Please try again.'}`;
         errorMessage.style.display = 'block';
         ['overview-reports-body', 'full-reports-body'].forEach(id => {
-          document.getElementById(id).innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Dashboard reports are unavailable.</td></tr>';
+          document.getElementById(id).innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Dashboard reports are unavailable.</td></tr>';
         });
       }
     }
@@ -324,17 +356,92 @@
       const activeBtn = document.getElementById(`btn-tab-${tabName}`);
       if (activeBtn) activeBtn.classList.add('active');
 
-      const tabs = ['dashboard', 'users', 'comments', 'reports', 'settings'];
+      const tabs = ['dashboard', 'users', 'author-requests', 'comments', 'reports', 'settings'];
       tabs.forEach(t => {
         const el = document.getElementById(`admin-view-${t}`);
         if (el) el.style.display = (t === tabName) ? 'block' : 'none';
       });
 
       if (tabName === 'users') loadUsersManagement();
+      if (tabName === 'author-requests') loadAuthorRequests();
       if (tabName === 'comments') loadCommentsModeration();
     }
 
-    // Load & Render Users Management (Issue 2)
+    function setAuthorRequestCount(count) {
+      const badge = document.getElementById('author-request-pending-count');
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.hidden = count < 1;
+    }
+
+    async function refreshNotificationUnreadCount() {
+      try {
+        const notifications = await API.notifications.getAll();
+        const unreadNotifications = notifications.filter(notification =>
+          !(notification.isRead ?? notification.read ?? false)
+        ).length;
+        if (typeof window.setNotificationUnreadCount === 'function') {
+          window.setNotificationUnreadCount(unreadNotifications);
+        }
+      } catch (error) {
+        console.error('Could not refresh unread notification count:', error);
+      }
+    }
+
+    async function openAuthorRequestsFromNotification() {
+      switchAdminTab('author-requests');
+      try {
+        const notifications = await API.notifications.getAll();
+        const unreadRequestNotifications = notifications.filter(notification =>
+          notification.type === 'AUTHOR_REQUEST_SUBMITTED' && !(notification.isRead ?? notification.read ?? false)
+        );
+        await Promise.all(unreadRequestNotifications.map(notification => API.notifications.markRead(notification.id)));
+        await refreshNotificationUnreadCount();
+      } catch (error) {
+        console.error('Could not mark author request notifications as read:', error);
+        refreshNotificationUnreadCount();
+      }
+    }
+
+    async function loadAuthorRequests() {
+      const container = document.getElementById('author-requests-container');
+      container.textContent = 'Loading author requests...';
+      try {
+        const requests = await API.admin.getAuthorRequests();
+        if (!Array.isArray(requests)) throw new Error('The server returned an invalid requests response.');
+        setAuthorRequestCount(requests.length);
+        if (!requests.length) {
+          container.textContent = 'There are no pending author requests.';
+          return;
+        }
+        container.innerHTML = `<div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Reader</th><th>Email</th><th>Reason</th><th>Submitted</th><th style="text-align:right;">Decision</th></tr></thead><tbody>${requests.map(request => `
+          <tr id="author-request-${Number(request.id)}">
+            <td>${escapeReportText(request.fullName)}</td>
+            <td>${escapeReportText(request.email)}</td>
+            <td style="white-space:pre-wrap;">${escapeReportText(request.reason)}</td>
+            <td>${request.createdAt ? new Date(request.createdAt).toLocaleDateString() : ''}</td>
+            <td style="text-align:right; white-space:nowrap;">
+              <button class="btn btn-primary btn-sm" onclick="decideAuthorRequest(${Number(request.id)}, 'APPROVED', this)">Approve</button>
+              <button class="btn btn-outline btn-sm" onclick="decideAuthorRequest(${Number(request.id)}, 'REJECTED', this)">Reject</button>
+            </td>
+          </tr>`).join('')}</tbody></table></div>`;
+      } catch (error) {
+        container.textContent = `Failed to load author requests: ${error.message || 'Please try again.'}`;
+      }
+    }
+
+    async function decideAuthorRequest(id, status, button) {
+      const row = document.getElementById(`author-request-${Number(id)}`);
+      const buttons = row ? Array.from(row.querySelectorAll('button')) : [button];
+      buttons.forEach(item => { item.disabled = true; });
+      try {
+        await API.admin.decideAuthorRequest(id, status);
+        await loadAuthorRequests();
+      } catch (error) {
+        buttons.forEach(item => { item.disabled = false; });
+        alert(error.message || 'The request could not be reviewed.');
+      }
+    }
+
     async function loadUsersManagement() {
       const tbody = document.getElementById('users-table-body');
       tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Loading users...</td></tr>';
@@ -356,17 +463,17 @@
           <tr id="user-row-${u.id}">
             <td>
               <div style="display:flex; align-items:center; gap:10px;">
-                <img src="${u.avatarUrl || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80'}" class="user-avatar" style="width:32px; height:32px;" alt="${u.fullName}">
+                <img src="${u.avatarUrl || DEFAULT_AVATAR_URL}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_URL}'" class="user-avatar" style="width:32px; height:32px;" alt="${u.fullName}">
                 <strong style="color:var(--text-main);">${u.fullName}</strong>
               </div>
             </td>
             <td>${u.email}</td>
             <td>
-              <span class="badge ${badgeClass}" style="font-size:0.75rem;">${u.role.replace('ROLE_', '')}</span>
+              <span class="badge ${badgeClass}" style="font-size:0.75rem; margin-bottom:0;">${u.role.replace('ROLE_', '')}</span>
             </td>
-            <td>${u.totalBlogs || 0}</td>
+            <td>${u.totalBlogs ?? '—'}</td>
             <td style="text-align:right;">
-              <select onchange="changeUserRole(${u.id}, this.value, this)" style="width:auto; padding:3px 8px; font-size:0.8rem; margin-right:6px;">
+              <select onchange="changeUserRole(${u.id}, this.value, this)" style="width:auto; padding:5px 10px; font-size:0.82rem; margin-right:6px;">
                 <option value="ROLE_READER" ${u.role === 'ROLE_READER' ? 'selected' : ''}>Reader</option>
                 <option value="ROLE_AUTHOR" ${u.role === 'ROLE_AUTHOR' ? 'selected' : ''}>Author</option>
                 <option value="ROLE_ADMIN" ${u.role === 'ROLE_ADMIN' ? 'selected' : ''}>Admin</option>
@@ -415,7 +522,6 @@
       }
     }
 
-    // Load & Render Comments Moderation (Issue 2)
     async function loadCommentsModeration() {
       const tbody = document.getElementById('comments-table-body');
       tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Loading comments...</td></tr>';
@@ -432,7 +538,7 @@
         <tr id="comment-row-${c.id}">
           <td>
             <div style="display:flex; align-items:center; gap:8px;">
-              <img src="${c.userAvatar || 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=200&q=80'}" class="user-avatar" style="width:28px; height:28px;" alt="${c.userName}">
+              <img src="${c.userAvatar || DEFAULT_AVATAR_URL}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_URL}'" class="user-avatar" style="width:28px; height:28px;" alt="${c.userName}">
               <span>${c.userName || 'Reader'}</span>
             </div>
           </td>
@@ -470,21 +576,27 @@
       const container = document.getElementById(elementId);
       if (!container) return;
       if (reports.length === 0) {
-        container.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No reports found.</td></tr>';
+        container.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No reports found.</td></tr>';
         return;
       }
 
       container.innerHTML = reports.map(r => `
         <tr id="report-${elementId}-${r.id}">
-          <td style="font-weight:600;"><a href="blog-detail.html?id=${r.postId || 2}">${r.blogTitle}</a></td>
-          <td>${r.reportedBy}</td>
-          <td><span class="badge" style="background:#fef2f2; color:#ef4444;">${r.reason}</span></td>
-          <td><span class="badge">${r.status || 'PENDING'}</span></td>
+          <td style="font-weight:600;"><a href="blog-detail.html?id=${Number(r.postId) || ''}">${escapeReportText(r.blogTitle)}</a></td>
+          <td>${escapeReportText(r.reportedBy)}</td>
+          <td><span class="badge" style="background:#fef2f2; color:#ef4444; margin-bottom:0;">${escapeReportText(r.reason)}</span>${r.description ? `<div style="margin-top:6px; font-weight:400; white-space:pre-wrap;">${escapeReportText(r.description)}</div>` : ''}</td>
+          <td><span class="badge" style="margin-bottom:0;">${r.status || 'PENDING'}</span></td>
           <td style="text-align:right;">
-            <button class="btn btn-primary btn-sm" onclick="reviewReport('${elementId}', ${r.id}, '${r.blogTitle}', this)">Review</button>
+            <button class="btn btn-primary btn-sm" onclick="reviewReport('${elementId}', ${r.id}, '${escapeReportText(r.blogTitle)}', this)">Review</button>
           </td>
         </tr>
       `).join('');
+    }
+
+    function escapeReportText(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
     }
 
     async function reviewReport(elemId, id, title, btn) {
@@ -495,7 +607,7 @@
       try {
         await API.admin.updateReportStatus(id, 'REVIEWED');
         if (row) {
-          row.style.opacity = '0.4';
+          row.style.opacity = '0.5';
           btn.textContent = 'Resolved';
           btn.classList.remove('btn-primary');
           btn.classList.add('btn-outline');
@@ -509,7 +621,6 @@
       }
     }
 
-    // Admin Profile & Password Settings (Issue 3)
     async function handleAdminSaveProfile(e) {
       e.preventDefault();
       const fullName = document.getElementById('admin-fullname').value.trim();
@@ -520,9 +631,11 @@
       btn.textContent = 'Saving...';
 
       try {
-        await API.users.updateProfile({ fullName, avatarUrl });
+        const updatedProfile = await API.users.updateProfile({ fullName, avatarUrl });
         document.getElementById('admin-sidebar-name').textContent = fullName;
-        if (avatarUrl) document.getElementById('admin-sidebar-avatar').src = avatarUrl;
+        const savedAvatarUrl = updatedProfile?.avatarUrl || avatarUrl;
+        if (savedAvatarUrl) document.getElementById('admin-sidebar-avatar').src = savedAvatarUrl;
+        renderNavbar();
 
         msg.style.display = 'block';
         msg.style.background = '#dcfce7';

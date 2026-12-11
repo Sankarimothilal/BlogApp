@@ -17,6 +17,8 @@ public class UserDashboardStatsDTO {
     private long topPerformingBlogViews;
     private Map<String, Long> weeklyActivity;
     private List<ActivityItemDTO> recentActivity;
+    private List<DailyEngagementDTO> engagementSeries;
+    private List<TopPerformingArticleDTO> topPerformingArticles;
 
     public UserDashboardStatsDTO() {}
 
@@ -122,6 +124,61 @@ public class UserDashboardStatsDTO {
 
     public void setRecentActivity(List<ActivityItemDTO> recentActivity) {
         this.recentActivity = recentActivity;
+    }
+
+    public List<DailyEngagementDTO> getEngagementSeries() { return engagementSeries; }
+    public void setEngagementSeries(List<DailyEngagementDTO> engagementSeries) { this.engagementSeries = engagementSeries; }
+    public List<TopPerformingArticleDTO> getTopPerformingArticles() { return topPerformingArticles; }
+    public void setTopPerformingArticles(List<TopPerformingArticleDTO> topPerformingArticles) { this.topPerformingArticles = topPerformingArticles; }
+
+    public static class DailyEngagementDTO {
+        private String label;
+        private long views;
+        private long likes;
+        private long comments;
+
+        public DailyEngagementDTO() {}
+        public DailyEngagementDTO(String label, long views, long likes, long comments) {
+            this.label = label;
+            this.views = views;
+            this.likes = likes;
+            this.comments = comments;
+        }
+        public String getLabel() { return label; }
+        public void setLabel(String label) { this.label = label; }
+        public long getViews() { return views; }
+        public void setViews(long views) { this.views = views; }
+        public long getLikes() { return likes; }
+        public void setLikes(long likes) { this.likes = likes; }
+        public long getComments() { return comments; }
+        public void setComments(long comments) { this.comments = comments; }
+    }
+
+    public static class TopPerformingArticleDTO {
+        private Long id;
+        private String title;
+        private long views;
+        private long likes;
+        private long comments;
+
+        public TopPerformingArticleDTO() {}
+        public TopPerformingArticleDTO(Long id, String title, long views, long likes, long comments) {
+            this.id = id;
+            this.title = title;
+            this.views = views;
+            this.likes = likes;
+            this.comments = comments;
+        }
+        public Long getId() { return id; }
+        public void setId(Long id) { this.id = id; }
+        public String getTitle() { return title; }
+        public void setTitle(String title) { this.title = title; }
+        public long getViews() { return views; }
+        public void setViews(long views) { this.views = views; }
+        public long getLikes() { return likes; }
+        public void setLikes(long likes) { this.likes = likes; }
+        public long getComments() { return comments; }
+        public void setComments(long comments) { this.comments = comments; }
     }
 
     public static class ActivityItemDTO {

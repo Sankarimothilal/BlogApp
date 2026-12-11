@@ -15,6 +15,8 @@ public class ReaderDashboardDTO {
     private List<UserSummaryDTO> followedAuthors;
     private Map<String, Long> weeklyReadingActivity;
     private Map<String, Long> readingByCategory;
+    private List<ReaderHistoryItemDTO> recentlyReadArticles;
+    private List<PostSummaryDTO> recommendedArticles;
 
     public ReaderDashboardDTO() {}
 
@@ -100,4 +102,9 @@ public class ReaderDashboardDTO {
     public void setReadingByCategory(Map<String, Long> readingByCategory) {
         this.readingByCategory = readingByCategory;
     }
+
+    public List<ReaderHistoryItemDTO> getRecentlyReadArticles() { return recentlyReadArticles; }
+    public void setRecentlyReadArticles(List<ReaderHistoryItemDTO> recentlyReadArticles) { this.recentlyReadArticles = recentlyReadArticles; }
+    public List<PostSummaryDTO> getRecommendedArticles() { return recommendedArticles; }
+    public void setRecommendedArticles(List<PostSummaryDTO> recommendedArticles) { this.recommendedArticles = recommendedArticles; }
 }

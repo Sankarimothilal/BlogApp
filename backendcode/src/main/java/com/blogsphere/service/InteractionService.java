@@ -2,19 +2,33 @@ package com.blogsphere.service;
 
 import com.blogsphere.dto.request.ReportPostRequest;
 import com.blogsphere.dto.response.PostSummaryDTO;
+import com.blogsphere.dto.response.ReportHistoryDTO;
 import com.blogsphere.entity.*;
 import com.blogsphere.exception.ResourceNotFoundException;
 import com.blogsphere.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.Set;
 
 @Service
 public class InteractionService {
+
+    private static final Set<String> REPORT_REASONS = Set.of(
+            "Spam",
+            "Misleading information",
+            "Inappropriate content",
+            "Harassment or abusive content",
+            "Copyright violation",
+            "Other");
 
     @Autowired
     private LikeRepository likeRepository;
@@ -43,6 +57,9 @@ public class InteractionService {
     @Autowired
     private NotificationService notificationService;
 
+    @Autowired
+    private PostEngagementEventRepository postEngagementEventRepository;
+
     @Transactional
     public Map<String, Object> toggleLike(Long postId, User user) {
         Post post = postRepository.findById(postId)
@@ -55,6 +72,7 @@ public class InteractionService {
             isLiked = false;
         } else {
             likeRepository.save(new Like(user, post));
+            postEngagementEventRepository.save(new PostEngagementEvent(post, "LIKE", java.time.LocalDateTime.now()));
             isLiked = true;
 
             // Notify author
@@ -99,7 +117,7 @@ public class InteractionService {
     @Transactional
     public Map<String, Object> toggleFollow(Long authorId, User user) {
         if (authorId.equals(user.getId())) {
-            throw new IllegalArgumentException("You cannot follow yourself");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot follow yourself");
         }
 
         User author = userRepository.findById(authorId)
@@ -149,10 +167,36 @@ public class InteractionService {
 
     @Transactional
     public void reportPost(Long postId, ReportPostRequest request, User user) {
-        Post post = postRepository.findById(postId)
+        String reason = request.getReason() == null ? "" : request.getReason().trim();
+        if (!REPORT_REASONS.contains(reason)) {
+            throw new ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Select a valid report reason");
+        }
+
+        Post post = postRepository.lockByIdForReport(postId)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found"));
 
-        Report report = new Report(post, user, request.getReason());
+        LocalDateTime duplicateWindowStart = LocalDateTime.now().minusMinutes(10);
+        if (reportRepository.existsByReportedByAndPostAndReasonAndCreatedAtAfter(user, post, reason, duplicateWindowStart)) {
+            throw new ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
+                    "You recently submitted this report. Please wait before submitting it again.");
+        }
+
+        String description = request.getDescription() == null ? null : request.getDescription().trim();
+        if (description != null && description.isEmpty()) description = null;
+        Report report = new Report(post, user, reason, description);
         reportRepository.save(report);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ReportHistoryDTO> getUserReports(User user, Pageable pageable) {
+        return reportRepository.findByReportedByOrderByCreatedAtDesc(user, pageable)
+                .map(report -> new ReportHistoryDTO(
+                        report.getId(),
+                        report.getPost().getId(),
+                        report.getPost().getTitle(),
+                        report.getReason(),
+                        report.getDescription(),
+                        report.getStatus(),
+                        report.getCreatedAt()));
     }
 }
